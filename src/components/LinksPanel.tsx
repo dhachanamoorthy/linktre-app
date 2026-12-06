@@ -142,7 +142,17 @@ function LinkRow({
           />
         </Box>
       ) : (
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', p: 1, pr: 1.5 }}>
+        // Phones: title and URL get the full width, the controls move to a second line.
+        <Box
+          sx={{
+            display: 'flex',
+            flexWrap: { xs: 'wrap', sm: 'nowrap' },
+            alignItems: 'center',
+            gap: 1,
+            p: 1,
+            pr: 1.5,
+          }}
+        >
           <IconButton
             ref={setActivatorNodeRef}
             {...attributes}
@@ -152,7 +162,12 @@ function LinkRow({
           >
             <DragIndicatorRoundedIcon />
           </IconButton>
-          <Box sx={{ minWidth: 0, flexGrow: 1 }}>
+          <Box
+            sx={{
+              minWidth: 0,
+              flex: { xs: '1 1 calc(100% - 64px)', sm: '1 1 auto' },
+            }}
+          >
             <Typography sx={{ fontWeight: 600 }} noWrap>
               {link.title}
             </Typography>
@@ -160,23 +175,34 @@ function LinkRow({
               {link.url}
             </Typography>
           </Box>
-          <Tooltip title="All-time clicks">
-            <Chip size="small" icon={<TouchAppRoundedIcon />} label={link.clicks} variant="outlined" />
-          </Tooltip>
-          <Tooltip title={link.enabled ? 'Visible: click to hide' : 'Hidden: click to show'}>
-            <Switch
-              checked={link.enabled}
-              onChange={(e) => onToggle(e.target.checked)}
-              slotProps={{ input: { 'aria-label': 'Visible on page' } }}
-            />
-          </Tooltip>
-          <IconButton onClick={() => setEditing(true)} aria-label="Edit link">
-            <EditRoundedIcon fontSize="small" />
-          </IconButton>
-          <IconButton onClick={onDelete} aria-label="Delete link">
-            <DeleteOutlineRoundedIcon fontSize="small" />
-          </IconButton>
-        </Stack>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              flexShrink: 0,
+              width: { xs: '100%', sm: 'auto' },
+            }}
+          >
+            <Tooltip title="All-time clicks">
+              <Chip size="small" icon={<TouchAppRoundedIcon />} label={link.clicks} variant="outlined" />
+            </Tooltip>
+            <Tooltip title={link.enabled ? 'Visible: click to hide' : 'Hidden: click to show'}>
+              <Switch
+                checked={link.enabled}
+                onChange={(e) => onToggle(e.target.checked)}
+                slotProps={{ input: { 'aria-label': 'Visible on page' } }}
+              />
+            </Tooltip>
+            <IconButton onClick={() => setEditing(true)} aria-label="Edit link">
+              <EditRoundedIcon fontSize="small" />
+            </IconButton>
+            <IconButton onClick={onDelete} aria-label="Delete link">
+              <DeleteOutlineRoundedIcon fontSize="small" />
+            </IconButton>
+          </Stack>
+        </Box>
       )}
     </Card>
   );

@@ -1,5 +1,8 @@
 import { createTheme } from '@mui/material/styles';
 
+/** Phones and tablets: give every control a 44px tap area (Apple HIG / WCAG 2.5.5). */
+const TOUCH = '@media (pointer: coarse)';
+
 /** Dashboard theme. Light/dark follows the system until the user picks one (menu in the top bar). */
 export const theme = createTheme({
   cssVariables: { colorSchemeSelector: 'class' },
@@ -28,7 +31,16 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
-    MuiButton: { defaultProps: { disableElevation: true } },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { [TOUCH]: { minHeight: 44 } } },
+    },
+    MuiIconButton: {
+      styleOverrides: { root: { [TOUCH]: { minWidth: 44, minHeight: 44 } } },
+    },
+    MuiToggleButton: {
+      styleOverrides: { root: { [TOUCH]: { minHeight: 44, minWidth: 44 } } },
+    },
     MuiCard: {
       defaultProps: { variant: 'outlined' },
     },

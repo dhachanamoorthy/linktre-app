@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test';
-import { linkRowTitles, loginWithPhone, uniqueName } from './helpers';
+import { linkRow, linkRowTitles, loginWithPhone, newPhoneUser, seedTree, uniqueName } from './helpers';
+
+/** Smallest common phone width (iPhone SE 1st gen, small Androids). */
+test('link rows stay readable at 320px wide', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile project only');
+  const user = await newPhoneUser();
+  const { tree } = await seedTree(user, { links: ['Portfolio'] });
+  await page.setViewportSize({ width: 320, height: 700 });
+  await loginWithPhone(page, user.phone);
+  await page.goto(`/trees/${tree.id}`);
+
+  const title = linkRow(page, 'Portfolio').getByText('Portfolio', { exact: true });
+  await expect(title).toBeVisible();
+  // Not cut down to "P…": the controls sit on their own line on phones.
+  expect(await title.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // Touch targets are at least 44px.
+  const del = (await linkRow(page, 'Portfolio').getByRole('button', { name: 'Delete link' }).boundingBox())!;
+  expect(Math.min(del.width, del.height)).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
 
 /** Phone-sized smoke test of the dashboard (runs in the "mobile" project only). */
 test('the main flow works on a phone screen', async ({ page, isMobile }) => {
