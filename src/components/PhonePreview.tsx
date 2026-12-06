@@ -51,9 +51,28 @@ export function PhonePreview({ tree, links }: { tree: PreviewData; links: Link[]
           <Avatar src={tree.avatarUrl ?? undefined} sx={{ width: 84, height: 84, fontSize: 32 }}>
             {tree.title[0]?.toUpperCase()}
           </Avatar>
-          <Typography sx={{ fontFamily: 'inherit', fontWeight: 700, fontSize: 20 }}>{tree.title}</Typography>
+          <Typography
+            sx={{
+              fontFamily: 'inherit',
+              fontWeight: 700,
+              fontSize: 20,
+              maxWidth: '100%',
+              overflowWrap: 'anywhere',
+            }}
+          >
+            {tree.title}
+          </Typography>
           {tree.bio && (
-            <Typography sx={{ fontFamily: 'inherit', fontSize: 14, color: t.muted, whiteSpace: 'pre-line' }}>
+            <Typography
+              sx={{
+                fontFamily: 'inherit',
+                fontSize: 14,
+                color: t.muted,
+                whiteSpace: 'pre-line',
+                maxWidth: '100%',
+                overflowWrap: 'anywhere',
+              }}
+            >
               {tree.bio}
             </Typography>
           )}

@@ -45,7 +45,7 @@ export function AppLayout() {
         sx={{ borderBottom: 1, borderColor: 'divider', backdropFilter: 'blur(8px)' }}
       >
         <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ gap: 2 }}>
+          <Toolbar disableGutters sx={{ gap: { xs: 1, sm: 2 } }}>
             <Box
               component={RouterLink}
               to="/trees"
@@ -56,7 +56,12 @@ export function AppLayout() {
                 Linkpost
               </Typography>
             </Box>
-            <Button component={RouterLink} to="/trees" color="inherit" sx={{ ml: 2 }}>
+            <Button
+              component={RouterLink}
+              to="/trees"
+              color="inherit"
+              sx={{ ml: { xs: 0, sm: 2 }, whiteSpace: 'nowrap', flexShrink: 0 }}
+            >
               My pages
             </Button>
             <Box sx={{ flexGrow: 1 }} />

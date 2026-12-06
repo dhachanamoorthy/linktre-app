@@ -57,6 +57,18 @@ test.describe('public page', () => {
     await expect(page.getByText('No links yet.')).toBeVisible();
   });
 
+  test('long unbroken words wrap instead of widening the page on a small phone', async ({ page }) => {
+    const user = await newPhoneUser();
+    const { tree } = await seedTree(user, { title: 'Supercalifragilisticexpialidocious_and_more', links: ['First'] });
+    await user.call('PATCH', `/trees/${tree.id}`, {
+      bio: 'Find me at https://averyveryveryverylongunbrokenurl.example.com/path/to/something',
+    });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(`${SITE_URL}/${tree.name}`);
+    await expect(page.getByText(/averyvery/)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+
   test('clicking a link goes through the counter to the destination', async ({ page }) => {
     const { user, tree } = await themedTree();
     // Playwright cannot intercept the target of a server redirect, so check the 302 here

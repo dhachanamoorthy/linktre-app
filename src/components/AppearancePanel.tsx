@@ -53,7 +53,17 @@ function ColorField({ label, value, onChange }: { label: string; value: string |
         value={value ?? '#888888'}
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
         aria-label={label}
-        sx={{ width: 40, height: 40, border: 0, p: 0, bgcolor: 'transparent', cursor: 'pointer' }}
+        // 16px font: iOS Safari zooms into any input with smaller text.
+        sx={{
+          width: 44,
+          height: 44,
+          border: 0,
+          p: 0,
+          bgcolor: 'transparent',
+          cursor: 'pointer',
+          fontSize: 16,
+          flexShrink: 0,
+        }}
       />
       <Box sx={{ flexGrow: 1 }}>
         <Typography variant="body2">{label}</Typography>
