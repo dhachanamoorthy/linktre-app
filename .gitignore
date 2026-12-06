@@ -7,5 +7,8 @@ coverage
 .DS_Store
 *.log
 dist-e2e
+dist-server
+dist-server-e2e
+.netlify
 playwright-report
 test-results

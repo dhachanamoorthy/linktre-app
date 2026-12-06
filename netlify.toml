@@ -5,8 +5,28 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# SPA fallback (public/_redirects does the same; kept for local `netlify dev`).
+[functions]
+  directory = "netlify/functions"
+
+# The dashboard (single-page app). Every other path that is not a file goes to
+# netlify/functions/public.mjs. Keep in step with src/public/routes.ts.
+# "/x/*" also matches "/x" on Netlify.
 [[redirects]]
-  from = "/*"
-  to = "/index.html"
+  from = "/login/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/trees/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/profile/*"
+  to = "/app.html"
+  status = 200
+
+[[redirects]]
+  from = "/home/*"
+  to = "/app.html"
   status = 200

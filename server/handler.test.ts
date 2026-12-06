@@ -1,0 +1,129 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createPublicHandler } from './handler';
+
+const SITE = 'https://site.test';
+const API = 'https://api.test';
+const handler = createPublicHandler({ apiUrl: API });
+const get = (path: string, init?: RequestInit) => handler(new Request(SITE + path, init));
+
+const tree = {
+  id: 't1',
+  name: 'ada',
+  title: 'Ada',
+  bio: '',
+  avatarUrl: null,
+  socials: { github: 'https://github.com/ada' },
+  theme: { preset: 'classic', buttonStyle: 'rounded', fontFamily: 'inter', accent: null, background: null },
+  hideFromSearch: false,
+  updatedAt: '2026-01-02T00:00:00.000Z',
+};
+const links = [{ id: 'l1', title: 'Blog', url: 'https://blog.test' }];
+
+const fetchMock = vi.fn<typeof fetch>();
+const apiReturns = (data: unknown, status = 200) =>
+  fetchMock.mockImplementation(async () => Response.json({ data }, { status }));
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  fetchMock.mockReset();
+});
+
+describe('public page', () => {
+  it('renders complete HTML, with links through the click counter', async () => {
+    apiReturns({ tree, links });
+    const res = await get('/ADA?utm_source=x');
+    const html = await res.text();
+    expect(res.status).toBe(200);
+    expect(fetchMock.mock.calls[0][0]).toBe(`${API}/public/trees/ada`);
+    expect(html).toMatch(/^<!DOCTYPE html><html lang="en">/);
+    expect(html).toContain('<title>Ada · Linkpost</title>');
+    expect(html).toContain(`<link rel="canonical" href="${SITE}/ada"/>`);
+    expect(html).toContain(`href="${API}/r/t1/l1"`);
+    expect(html).not.toContain('https://blog.test');
+    expect(html).toContain('content="index, follow"');
+    expect(html).toContain('"@type":"ProfilePage"');
+    expect(html).toContain(`${API}/public/trees/ada/view`);
+  });
+
+  it('is cached briefly by the CDN and not by browsers', async () => {
+    apiReturns({ tree, links });
+    const { headers } = await get('/ada');
+    expect(headers.get('cache-control')).toContain('max-age=0');
+    expect(headers.get('netlify-cdn-cache-control')).toContain('s-maxage=15');
+  });
+
+  it('escapes user text everywhere, including the structured data', async () => {
+    const evil = '</script><script>alert(1)</script>';
+    apiReturns({ tree: { ...tree, title: evil, bio: evil }, links: [{ ...links[0], title: evil }] });
+    expect(await (await get('/ada')).text()).not.toContain('<script>alert');
+  });
+
+  it('hidden pages are noindex and carry no structured data', async () => {
+    apiReturns({ tree: { ...tree, hideFromSearch: true }, links });
+    const html = await (await get('/ada')).text();
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow"/>');
+    expect(html).not.toContain('ld+json');
+  });
+
+  it('unknown names are a 404', async () => {
+    apiReturns(null, 404);
+    const res = await get('/nobody');
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain('Create your Linkpost');
+  });
+
+  it.each(['/ab', '/has.dot', '/a/b', '/..%2fadmin', '/%E0%A4%A', `/x'%20OR%201`])('%s is a 404 without asking the API', async (path) => {
+    expect((await get(path)).status).toBe(404);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('API failures are an uncached 503', async () => {
+    apiReturns(null, 500);
+    const res = await get('/ada');
+    expect(res.status).toBe(503);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+
+    fetchMock.mockRejectedValue(new Error('down'));
+    expect((await get('/ada')).status).toBe(503);
+  });
+});
+
+describe('site', () => {
+  it('the landing page needs no API', async () => {
+    const res = await get('/');
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(`<link rel="canonical" href="${SITE}"/>`);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('uses the configured address over the request’s', async () => {
+    const fixed = createPublicHandler({ apiUrl: API, siteUrl: 'https://linkpost.test' });
+    expect(await (await fixed(new Request(`${SITE}/robots.txt`))).text()).toContain('https://linkpost.test/sitemap.xml');
+  });
+
+  it('the sitemap lists pages, and is never cached half-empty when the API is down', async () => {
+    apiReturns({ pages: [{ name: 'ada', updatedAt: tree.updatedAt }, { name: 'bob', updatedAt: null }] });
+    const xml = await (await get('/sitemap.xml')).text();
+    expect(xml).toContain(`<loc>${SITE}/ada</loc><lastmod>${tree.updatedAt}</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE}/bob</loc><priority>`);
+
+    apiReturns(null, 500);
+    expect((await get('/sitemap.xml')).status).toBe(503);
+  });
+
+  it('redirects trailing slashes within the site', async () => {
+    const res = await get('/ada/?a=1');
+    expect([res.status, res.headers.get('location')]).toEqual([308, '/ada?a=1']);
+    expect((await get('//evil.test/')).headers.get('location')).toBe('/evil.test');
+  });
+
+  it('only answers GET and HEAD', async () => {
+    expect((await get('/', { method: 'POST' })).status).toBe(405);
+    expect((await get('/', { method: 'HEAD' })).status).toBe(200);
+  });
+});

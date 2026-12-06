@@ -24,11 +24,11 @@ import { invalidSocials, SOCIAL_LABELS } from '../lib/socials';
 import { normaliseUrl } from '../lib/validation';
 import { BUTTON_STYLES, FONTS, PRESETS } from '../theme/presets';
 import { ImageUploadButton } from './ImageUploadButton';
-import type { PreviewData } from './PhonePreview';
-import { SocialIcon } from './SocialIcon';
+import type { PublicPageData } from '../public/PublicPage';
+import { SocialIcon } from '../public/SocialIcon';
 import type { NameStatus } from './useNameCheck';
 
-export interface AppearanceDraft extends PreviewData {
+export interface AppearanceDraft extends PublicPageData {
   name: string;
   hideFromSearch: boolean;
 }
@@ -238,7 +238,7 @@ export function AppearancePanel({
               error={badSocials.includes(k)}
               helperText={badSocials.includes(k) ? 'Enter a full web address' : undefined}
               slotProps={{
-                input: { startAdornment: <SocialIcon kind={k} fontSize="small" sx={{ mr: 1 }} color="action" /> },
+                input: { startAdornment: <SocialIcon kind={k} size={18} style={{ flexShrink: 0, marginRight: 8, opacity: 0.55 }} /> },
                 htmlInput: { inputMode: 'url', autoCapitalize: 'off' },
               }}
             />

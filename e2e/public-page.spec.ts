@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { API_URL, newPhoneUser, seedTree, SITE_URL } from './helpers';
 
-/** The public site (linktre-client). Runs on desktop and on a phone viewport. */
+/** The public pages (server/). Runs on desktop and on a phone viewport. */
 
 async function themedTree() {
   const user = await newPhoneUser();
@@ -118,7 +118,7 @@ test.describe('public page', () => {
       const res = await page.goto(`${SITE_URL}/${encodeURIComponent(name)}`);
       expect(res?.status()).toBe(404);
       await expect(page.getByRole('heading', { name: /doesn.t exist/ })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Create your Linkpost' })).toHaveAttribute('href', /localhost:5174/);
+      await expect(page.getByRole('link', { name: 'Create your Linkpost' })).toHaveAttribute('href', '/login');
     });
   }
 
@@ -137,11 +137,12 @@ test.describe('public page', () => {
     await expect(page.getByText('100% free · No credit card')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create your free page' }).first()).toHaveAttribute(
       'href',
-      /localhost:5174\/login$/,
+      '/login',
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE_URL);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /completely free/);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await page.request.get(image!)).headers()['content-type']).toBe('image/png');
 
     // FAQ is readable and matches the structured data.
     await page.getByText('Is Linkpost really free?').click();
