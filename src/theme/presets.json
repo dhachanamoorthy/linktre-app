@@ -1,0 +1,71 @@
+{
+  "$comment": "Shared with linktre-client/theme/presets.json: keep both copies identical. Ids must match THEME_PRESETS, BUTTON_STYLES and FONT_FAMILIES in linktre/src/module/tree/tree.constants.ts.",
+  "presets": {
+    "classic": {
+      "label": "Classic",
+      "background": "#f5f5f4",
+      "backgroundImage": null,
+      "text": "#1c1917",
+      "muted": "#57534e",
+      "button": "#1c1917",
+      "buttonText": "#fafaf9"
+    },
+    "midnight": {
+      "label": "Midnight",
+      "background": "#0f172a",
+      "backgroundImage": "radial-gradient(circle at 20% 0%, #312e81 0%, #0f172a 60%)",
+      "text": "#f8fafc",
+      "muted": "#94a3b8",
+      "button": "#6366f1",
+      "buttonText": "#ffffff"
+    },
+    "sunset": {
+      "label": "Sunset",
+      "background": "#fb7185",
+      "backgroundImage": "linear-gradient(160deg, #f97316 0%, #ec4899 55%, #8b5cf6 100%)",
+      "text": "#ffffff",
+      "muted": "#ffe4e6",
+      "button": "#ffffff",
+      "buttonText": "#be185d"
+    },
+    "forest": {
+      "label": "Forest",
+      "background": "#14532d",
+      "backgroundImage": "linear-gradient(180deg, #166534 0%, #052e16 100%)",
+      "text": "#f0fdf4",
+      "muted": "#bbf7d0",
+      "button": "#facc15",
+      "buttonText": "#052e16"
+    },
+    "ocean": {
+      "label": "Ocean",
+      "background": "#0ea5e9",
+      "backgroundImage": "linear-gradient(180deg, #38bdf8 0%, #1d4ed8 100%)",
+      "text": "#ffffff",
+      "muted": "#e0f2fe",
+      "button": "#ffffff",
+      "buttonText": "#1e3a8a"
+    },
+    "mono": {
+      "label": "Mono",
+      "background": "#ffffff",
+      "backgroundImage": null,
+      "text": "#000000",
+      "muted": "#525252",
+      "button": "#000000",
+      "buttonText": "#ffffff"
+    }
+  },
+  "buttonStyles": {
+    "rounded": { "label": "Rounded", "radius": "14px", "outline": false },
+    "pill": { "label": "Pill", "radius": "9999px", "outline": false },
+    "square": { "label": "Square", "radius": "0px", "outline": false },
+    "outline": { "label": "Outline", "radius": "14px", "outline": true }
+  },
+  "fonts": {
+    "inter": { "label": "Inter", "css": "'Inter', system-ui, -apple-system, sans-serif" },
+    "montserrat": { "label": "Montserrat", "css": "'Montserrat', system-ui, sans-serif" },
+    "serif": { "label": "Serif", "css": "Georgia, 'Times New Roman', serif" },
+    "mono": { "label": "Mono", "css": "ui-monospace, 'SFMono-Regular', Menlo, monospace" }
+  }
+}

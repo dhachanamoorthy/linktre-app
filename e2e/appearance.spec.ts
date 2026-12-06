@@ -1,0 +1,224 @@
+import { expect, test, type Page } from '@playwright/test';
+import { API_URL, loginWithPhone, newPhoneUser, PNG_1PX, seedTree, SITE_URL, uniqueName } from './helpers';
+
+/** The scrolling inner box of the phone preview, which carries the theme styles. */
+const previewScreen = (page: Page) => page.getByLabel('Page preview').locator('> div').first();
+const css = (page: Page, prop: string) =>
+  previewScreen(page).evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), prop);
+
+async function openAppearance(page: Page, opts: Parameters<typeof seedTree>[1] = {}) {
+  const user = await newPhoneUser();
+  const seeded = await seedTree(user, { title: 'Before', ...opts });
+  await loginWithPhone(page, user.phone);
+  await page.goto(`/trees/${seeded.tree.id}?tab=appearance`);
+  await expect(page.getByText('All changes saved')).toBeVisible();
+  return { user, ...seeded };
+}
+
+test.describe('tree editor: appearance', () => {
+  test('profile fields update the preview live, save and persist', async ({ page }) => {
+    const { user, tree } = await openAppearance(page, { links: ['A'] });
+    const preview = page.getByLabel('Page preview');
+
+    await page.getByLabel('Title').fill('After');
+    await page.getByLabel('Bio').fill('Line one\nLine two');
+    await expect(page.getByText('17/300')).toBeVisible();
+    await expect(preview).toContainText('After');
+    await expect(preview).toContainText('Line one');
+    await expect(page.getByText('Unsaved changes')).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Appearance •' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'After' })).toBeVisible();
+
+    const saved = await user.call<{ title: string; bio: string }>('GET', `/trees/${tree.id}`);
+    expect(saved).toMatchObject({ title: 'After', bio: 'Line one\nLine two' });
+    await page.reload();
+    await expect(page.getByLabel('Title')).toHaveValue('After');
+  });
+
+  test('an empty title cannot be saved; discard restores everything', async ({ page }) => {
+    await openAppearance(page);
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+    await expect(save).toBeDisabled();
+
+    await page.getByLabel('Title').fill('   ');
+    await expect(save).toBeDisabled();
+    await page.getByLabel('Title').fill('Changed');
+    await expect(save).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Discard' }).click();
+    await expect(page.getByLabel('Title')).toHaveValue('Before');
+    await expect(page.getByText('All changes saved')).toBeVisible();
+  });
+
+  test('theme preset, buttons, font and colours', async ({ page }) => {
+    const { user, tree } = await openAppearance(page, { links: ['A'] });
+    const previewButton = page.getByLabel('Page preview').getByRole('link', { name: 'A' });
+
+    const sunset = page.getByRole('button', { name: 'Sunset' });
+    await sunset.click();
+    await expect(sunset).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => css(page, 'background-image')).toContain('linear-gradient');
+
+    await page.getByRole('button', { name: 'Pill' }).click();
+    await expect(page.getByRole('button', { name: 'Pill' })).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => previewButton.evaluate((el) => getComputedStyle(el).borderRadius)).toBe('9999px');
+
+    await page.getByRole('combobox', { name: 'Font' }).click();
+    await page.getByRole('option', { name: 'Mono' }).click();
+    await expect(page.getByRole('combobox', { name: 'Font' })).toHaveText('Mono');
+    await expect.poll(() => css(page, 'font-family')).toMatch(/mono/i);
+
+    await page.getByLabel('Button colour').fill('#ff0000');
+    await expect(page.getByText('#ff0000')).toBeVisible();
+    await expect.poll(() => previewButton.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(255, 0, 0)');
+    await page.getByLabel('Background colour').fill('#000000');
+    await expect.poll(() => css(page, 'background-color')).toBe('rgb(0, 0, 0)');
+    // A dark custom background switches the text to a light colour.
+    await expect.poll(() => css(page, 'color')).toBe('rgb(255, 255, 255)');
+
+    // Reset the background colour back to the preset.
+    await page.getByRole('button', { name: 'Reset' }).nth(1).click();
+    await expect(page.getByText('From preset')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const saved = await user.call<{ theme: unknown }>('GET', `/trees/${tree.id}`);
+    expect(saved.theme).toEqual({ preset: 'sunset', buttonStyle: 'pill', fontFamily: 'mono', accent: '#ff0000', background: null });
+  });
+
+  test('social links: validation, https added on blur, icons in the preview', async ({ page }) => {
+    const { user, tree } = await openAppearance(page);
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+
+    const github = page.getByLabel('GitHub');
+    await github.fill('not a url');
+    await expect(page.getByText('Enter a full web address')).toBeVisible();
+    await expect(save).toBeDisabled();
+
+    await github.fill('github.com/someone');
+    await github.blur();
+    await expect(github).toHaveValue('https://github.com/someone');
+    await expect(page.getByText('Enter a full web address')).toBeHidden();
+    await page.getByLabel('Website').fill('https://me.example.org');
+    await expect(page.getByLabel('Page preview').locator('svg')).toHaveCount(2);
+
+    await save.click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const saved = await user.call<{ socials: Record<string, string> }>('GET', `/trees/${tree.id}`);
+    expect(saved.socials).toEqual({ github: 'https://github.com/someone', website: 'https://me.example.org' });
+
+    // Clearing a field removes the link.
+    await github.fill('');
+    await save.click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    expect((await user.call<{ socials: Record<string, string> }>('GET', `/trees/${tree.id}`)).socials).toEqual({
+      website: 'https://me.example.org',
+    });
+  });
+
+  test('renaming: taken names are refused, and the public link moves', async ({ page, request }) => {
+    const other = await newPhoneUser();
+    const { tree: taken } = await seedTree(other);
+    const { tree } = await openAppearance(page, { links: ['A'] });
+    const field = page.getByLabel('Page name');
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+
+    await field.fill(taken.name);
+    await expect(page.getByText('This name is already taken')).toBeVisible();
+    await expect(save).toBeDisabled();
+
+    await field.fill('x');
+    await expect(page.getByText(/Use 3-30 characters/)).toBeVisible();
+
+    const next = uniqueName('renamed');
+    await field.fill(next);
+    await expect(page.getByText('Available. Renaming breaks links you have already shared.')).toBeVisible();
+    await save.click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    await expect(page.getByRole('link', { name: `localhost:3101/${next}` })).toBeVisible();
+
+    expect((await request.get(`${SITE_URL}/${next}`)).status()).toBe(200);
+    expect((await request.get(`${SITE_URL}/${tree.name}`)).status()).toBe(404);
+    // The old name is free again.
+    const check = await request.get(`${API_URL}/trees/names/${tree.name}/available`);
+    expect((await check.json()).data).toMatchObject({ available: true });
+  });
+
+  test('avatar upload: image goes to storage; wrong type and big files are refused', async ({ page }) => {
+    const { user, tree } = await openAppearance(page);
+    const input = page.locator('input[type=file]');
+
+    await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+    await expect(page.getByText('Please choose an image file')).toBeVisible();
+
+    await input.setInputFiles({ name: 'huge.png', mimeType: 'image/png', buffer: Buffer.alloc(2 * 1024 * 1024 + 1) });
+    await expect(page.getByText('Images must be smaller than 2 MB')).toBeVisible();
+
+    await input.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG_1PX });
+    const previewImg = page.getByLabel('Page preview').locator('img');
+    await expect(previewImg).toHaveAttribute('src', /127\.0\.0\.1:9199\/.*profile_pic%2F/);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    const saved = await user.call<{ avatarUrl: string | null }>('GET', `/trees/${tree.id}`);
+    expect(saved.avatarUrl).toContain(`profile_pic%2F${user.uid}%2F`);
+    // The uploaded file is really there.
+    expect((await page.request.get(saved.avatarUrl!)).ok()).toBe(true);
+
+    await page.getByRole('button', { name: 'Remove' }).click();
+    await expect(previewImg).toHaveCount(0);
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    expect((await user.call<{ avatarUrl: string | null }>('GET', `/trees/${tree.id}`)).avatarUrl).toBeNull();
+  });
+});
+
+test.describe('tree editor: analytics', () => {
+  test('views and clicks from the public page show up', async ({ page, request }) => {
+    const user = await newPhoneUser();
+    const { tree, links } = await seedTree(user, { links: ['Popular', 'Quiet', 'Off'] });
+    await user.call('PATCH', `/trees/${tree.id}/links/${links[2].id}`, { enabled: false });
+
+    for (let i = 0; i < 4; i++) await request.post(`${API_URL}/public/trees/${tree.name}/view`);
+    for (let i = 0; i < 3; i++) {
+      const res = await request.get(`${API_URL}/r/${tree.id}/${links[0].id}`, { maxRedirects: 0 });
+      expect(res.status()).toBe(302);
+    }
+
+    await loginWithPhone(page, user.phone);
+    await page.goto(`/trees/${tree.id}?tab=analytics`);
+    const stat = (label: string) => page.locator('.MuiCard-root').filter({ has: page.getByText(label, { exact: true }) }).first(); // stat cards come before the chart, whose legend repeats the labels
+    await expect(stat('Views')).toContainText('4');
+    await expect(stat('Views')).toContainText('4 all time');
+    await expect(stat('Clicks')).toContainText('3 all time');
+    await expect(stat('Click rate')).toContainText('75%');
+    await expect(page.getByText('Off (hidden)')).toBeVisible();
+    await expect(page.getByText('Days are in UTC.')).toBeVisible();
+
+    for (const days of ['7 days', '90 days', '30 days']) {
+      await page.getByRole('button', { name: days }).click();
+      await expect(page.getByRole('button', { name: days })).toHaveAttribute('aria-pressed', 'true');
+      await expect(stat('Views')).toContainText('4 all time');
+    }
+
+    // The trees list shows the same totals.
+    await page.getByRole('link', { name: 'Back to trees' }).click();
+    const card = page.getByTestId('tree-card');
+    await expect(card.getByLabel('Page views')).toHaveText('4');
+    await expect(card.getByLabel('Link clicks')).toHaveText('3');
+  });
+
+  test('a tree with no activity shows zeros', async ({ page }) => {
+    const user = await newPhoneUser();
+    const { tree } = await seedTree(user);
+    await loginWithPhone(page, user.phone);
+    await page.goto(`/trees/${tree.id}?tab=analytics`);
+    await expect(page.getByText('Click rate')).toBeVisible();
+    await expect(page.getByText('–')).toBeVisible();
+    await expect(page.getByText('No links yet.')).toBeVisible();
+  });
+});
