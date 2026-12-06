@@ -140,7 +140,7 @@ test.describe('tree editor: appearance', () => {
     await expect(page.getByText('Available. Renaming breaks links you have already shared.')).toBeVisible();
     await save.click();
     await expect(page.getByText('All changes saved')).toBeVisible();
-    await expect(page.getByRole('link', { name: `localhost:3101/${next}` })).toBeVisible();
+    await expect(page.getByRole('link', { name: `localhost:5174/${next}` })).toBeVisible();
 
     expect((await request.get(`${SITE_URL}/${next}`)).status()).toBe(200);
     expect((await request.get(`${SITE_URL}/${tree.name}`)).status()).toBe(404);

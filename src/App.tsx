@@ -14,11 +14,11 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ defa
 export function App() {
   return (
     <Suspense fallback={<FullPageSpinner />}>
+      {/* A new first segment must also go in src/public/routes.ts. "/" is the landing page (server/). */}
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
           <Route element={<AppLayout />}>
-            <Route index element={<Navigate to="/trees" replace />} />
             <Route path="/trees" element={<TreesPage />} />
             <Route path="/trees/:treeId" element={<TreeEditorPage />} />
             <Route path="/profile" element={<ProfilePage />} />

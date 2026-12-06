@@ -13,7 +13,7 @@ export { API_URL, SITE_URL };
 
 const rand = () => Math.random().toString(36).slice(2, 7);
 
-/** A tree name no other test or run uses (the public site caches pages by name). */
+/** A tree name no other test or run uses. */
 export const uniqueName = (prefix = 't') => `${prefix}-${Date.now().toString(36)}${rand()}`.slice(0, 30);
 
 /** A fresh E.164 number in the 555 range. */

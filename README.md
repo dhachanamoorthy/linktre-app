@@ -1,6 +1,6 @@
-# Linkpost dashboard
+# Linkpost dashboard and public pages
 
-Sign in, build your page of links, pick a theme, see your clicks.
+Sign in, build your page of links, pick a theme, see your clicks. Also serves the landing page and everyone's public pages.
 
 ```bash
 npm ci

@@ -5,7 +5,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-e2e', 'playwright-report', 'test-results'] },
+  { ignores: ['dist', 'dist-e2e', 'dist-server', 'dist-server-e2e', 'playwright-report', 'test-results'] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ['**/*.{ts,tsx}'],
@@ -16,4 +16,6 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
     },
   },
+  // Never hot-reloaded: rendered on the server only.
+  { files: ['server/**'], rules: { 'react-refresh/only-export-components': 'off' } },
 );
