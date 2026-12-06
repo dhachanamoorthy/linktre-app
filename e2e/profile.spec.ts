@@ -29,7 +29,7 @@ test.describe('profile', () => {
     await page.getByRole('button', { name: 'Account menu' }).click();
     await expect(page.getByRole('menu')).toContainText('Ada Lovelace');
     await page.keyboard.press('Escape');
-    await page.getByRole('link', { name: 'My trees' }).click();
+    await page.getByRole('link', { name: 'My pages' }).click();
     await expect(page.getByRole('heading', { name: 'Hi, Ada' })).toBeVisible();
     await page.goto('/profile');
 

@@ -1,4 +1,4 @@
-# LinkTre dashboard
+# Linkpost dashboard
 
 Sign in, build your page of links, pick a theme, see your clicks.
 

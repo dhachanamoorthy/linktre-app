@@ -6,6 +6,11 @@ export const config = {
   apiUrl: stripSlash(env.VITE_API_URL) || 'http://localhost:8000',
   publicSiteUrl: stripSlash(env.VITE_PUBLIC_SITE_URL) || 'http://localhost:3001',
   useEmulators: env.VITE_USE_EMULATORS === 'true',
+  /** host:port of the emulators; the defaults match `npm run emulators` in linktre. */
+  emulators: {
+    auth: env.VITE_AUTH_EMULATOR_HOST || '127.0.0.1:9099',
+    storage: env.VITE_STORAGE_EMULATOR_HOST || '127.0.0.1:9199',
+  },
   firebase: {
     apiKey: env.VITE_FIREBASE_API_KEY,
     authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,

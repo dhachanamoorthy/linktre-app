@@ -3,7 +3,9 @@ import { API_URL, SITE_URL } from '../playwright.config';
 
 /** Shared helpers for the UI e2e tests. Every test makes its own users and tree names. */
 
-const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9099';
+const AUTH_HOST = process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9299';
+/** host:port of the Storage emulator, for checking upload URLs. */
+export const STORAGE_HOST = process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? '127.0.0.1:9399';
 const PROJECT = process.env.GCLOUD_PROJECT ?? 'demo-linktre';
 const IDENTITY = `http://${AUTH_HOST}/identitytoolkit.googleapis.com/v1`;
 

@@ -48,7 +48,7 @@ export function NewTreeDialog({ open, onClose }: { open: boolean; onClose: () =>
           if (status.state === 'ok') submit();
         }}
       >
-        <DialogTitle>New tree</DialogTitle>
+        <DialogTitle>New page</DialogTitle>
         <DialogContent>
           <Stack spacing={2} sx={{ pt: 1 }}>
             {create.error && <Alert severity="error">{errorMessage(create.error)}</Alert>}

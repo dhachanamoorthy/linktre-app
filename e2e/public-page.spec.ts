@@ -47,7 +47,7 @@ test.describe('public page', () => {
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Ada Lovelace');
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /Mathematician/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary');
-    await expect(page.getByRole('link', { name: 'Made with LinkTre' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Made with Linkpost' })).toBeVisible();
   });
 
   test('a page with no links says so', async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe('public page', () => {
       const res = await page.goto(`${SITE_URL}/${encodeURIComponent(name)}`);
       expect(res?.status()).toBe(404);
       await expect(page.getByRole('heading', { name: /doesn.t exist/ })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Create your LinkTre' })).toHaveAttribute('href', /localhost:5174/);
+      await expect(page.getByRole('link', { name: 'Create your Linkpost' })).toHaveAttribute('href', /localhost:5174/);
     });
   }
 
@@ -118,8 +118,62 @@ test.describe('public page', () => {
     expect(res?.status()).toBe(404);
   });
 
-  test('the landing page points at the dashboard', async ({ page }) => {
+  test('the landing page sells "free" and is ready for search and AI', async ({ page }) => {
     await page.goto(SITE_URL);
-    await expect(page.getByRole('link', { name: /get started|create/i }).first()).toHaveAttribute('href', /localhost:5174/);
+    await expect(page).toHaveTitle(/Linkpost: Free link in bio page/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('One free page for all your links');
+    await expect(page.getByText('100% free · No credit card')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create your free page' }).first()).toHaveAttribute(
+      'href',
+      /localhost:5174\/login$/,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', SITE_URL);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /completely free/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
+
+    // FAQ is readable and matches the structured data.
+    await page.getByText('Is Linkpost really free?').click();
+    await expect(page.getByText('There is no paid plan and no credit card.')).toBeVisible();
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    const types = data['@graph'].map((n: { '@type': string }) => n['@type']);
+    expect(types).toEqual(['WebSite', 'WebApplication', 'FAQPage']);
+    expect(data['@graph'][1]).toMatchObject({ isAccessibleForFree: true, offers: { price: '0' } });
+    expect(data['@graph'][2].mainEntity.length).toBeGreaterThan(3);
+  });
+
+  test('robots.txt, sitemap.xml and llms.txt', async ({ request }) => {
+    const robots = await (await request.get(`${SITE_URL}/robots.txt`)).text();
+    expect(robots).toContain('Allow: /');
+    expect(robots).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`);
+
+    const sitemap = await request.get(`${SITE_URL}/sitemap.xml`);
+    expect(sitemap.headers()['content-type']).toContain('xml');
+    expect(await sitemap.text()).toContain(`<loc>${SITE_URL}</loc>`);
+
+    const llms = await request.get(`${SITE_URL}/llms.txt`);
+    expect(llms.headers()['content-type']).toContain('text/plain');
+    const text = await llms.text();
+    expect(text).toMatch(/^# Linkpost/);
+    expect(text).toContain('free to use');
+    expect(text).toContain('### Is Linkpost really free?');
+  });
+
+  test('a public page has a canonical URL and profile structured data', async ({ page }) => {
+    const { tree } = await themedTree();
+    await page.goto(`${SITE_URL}/${tree.name.toUpperCase()}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE_URL}/${tree.name}`);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow');
+    const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(data).toMatchObject({
+      '@type': 'ProfilePage',
+      url: `${SITE_URL}/${tree.name}`,
+      mainEntity: {
+        '@type': 'Person',
+        name: 'Ada Lovelace',
+        sameAs: ['https://github.com/ada', 'https://ada.example.org'],
+      },
+    });
+    await page.getByRole('link', { name: 'Made with Linkpost' }).click();
+    await expect(page).toHaveURL(`${SITE_URL}/`);
   });
 });

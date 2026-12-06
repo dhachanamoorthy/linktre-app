@@ -2,7 +2,7 @@
 
 Single-page app where users sign in and manage their link trees: links (drag to reorder, hide, edit), appearance (profile, theme, socials) with a live phone preview, analytics, sharing (QR code). Vite 8, React 19, TypeScript, MUI 9, TanStack Query 5, React Router 7, Firebase 13 (Auth and Storage only).
 
-## The LinkTre system
+## The Linkpost system
 
 | Repo | Role |
 |---|---|
@@ -66,7 +66,7 @@ src/
 
 ## Browser e2e tests
 
-`e2e/*.spec.ts`, run by `npm run test:e2e` (`e2e/run.sh`). Needs `node_modules` in all three repos and Java 21+ (found automatically, see `../linktre/scripts/with-emulators.sh`). It starts the Auth, Firestore and Storage emulators, then Playwright builds and starts on separate ports, so they don't clash with dev servers:
+`e2e/*.spec.ts`, run by `npm run test:e2e` (`e2e/run.sh`). Needs `node_modules` in all three repos and Java 21+ (found automatically, see `../linktre/scripts/with-emulators.sh`). It starts the Auth, Firestore and Storage emulators on the test ports from `../linktre/firebase.test.json` (so a dev `npm run emulators` can keep running; the dashboard gets them through `VITE_AUTH_EMULATOR_HOST` / `VITE_STORAGE_EMULATOR_HOST`), then Playwright builds and starts on separate ports, so they don't clash with dev servers:
 
 | Server | URL | Notes |
 |---|---|---|

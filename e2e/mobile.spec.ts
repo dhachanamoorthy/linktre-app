@@ -6,8 +6,8 @@ test('the main flow works on a phone screen', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'mobile project only');
   await loginWithPhone(page);
 
-  await page.getByRole('button', { name: 'Create a tree' }).click();
-  const dialog = page.getByRole('dialog', { name: 'New tree' });
+  await page.getByRole('button', { name: 'Create a page' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New page' });
   await dialog.getByLabel('Page name').fill(uniqueName('phone'));
   await expect(dialog.getByText('Available')).toBeVisible();
   await dialog.getByRole('button', { name: 'Create' }).click();

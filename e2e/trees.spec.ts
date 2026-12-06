@@ -4,11 +4,11 @@ import { loginWithPhone, newPhoneUser, seedTree, SITE_URL, uniqueName } from './
 test.describe('trees list', () => {
   test('a new user sees the empty state and creates a first tree', async ({ page }) => {
     await loginWithPhone(page);
-    await expect(page.getByRole('heading', { name: 'Your trees' })).toBeVisible();
-    await expect(page.getByText('No trees yet')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Your pages' })).toBeVisible();
+    await expect(page.getByText('No pages yet')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Create a tree' }).click();
-    const dialog = page.getByRole('dialog', { name: 'New tree' });
+    await page.getByRole('button', { name: 'Create a page' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New page' });
     const name = uniqueName('first');
     await dialog.getByLabel('Page name').fill(name);
     await expect(dialog.getByText('Available')).toBeVisible();
@@ -18,7 +18,7 @@ test.describe('trees list', () => {
     await expect(page).toHaveURL(/\/trees\/\w+$/);
     await expect(page.getByRole('heading', { name: 'My First Tree' })).toBeVisible();
 
-    await page.getByRole('link', { name: 'Back to trees' }).click();
+    await page.getByRole('link', { name: 'Back to pages' }).click();
     const card = page.getByTestId('tree-card').filter({ hasText: 'My First Tree' });
     await expect(card).toContainText(name);
     await expect(card.getByLabel('Links')).toBeVisible();
@@ -29,8 +29,8 @@ test.describe('trees list', () => {
     const { tree: taken } = await seedTree(other);
     await loginWithPhone(page);
 
-    await page.getByRole('button', { name: 'New tree' }).click();
-    const dialog = page.getByRole('dialog', { name: 'New tree' });
+    await page.getByRole('button', { name: 'New page' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New page' });
     const field = dialog.getByLabel('Page name');
     const create = dialog.getByRole('button', { name: 'Create' });
 
@@ -60,7 +60,7 @@ test.describe('trees list', () => {
 
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('No trees yet')).toBeVisible();
+    await expect(page.getByText('No pages yet')).toBeVisible();
   });
 
   test('cards show stats, newest first', async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe('trees list', () => {
 
     const download = page.waitForEvent('download');
     await dialog.getByRole('button', { name: 'QR code' }).click();
-    expect((await download).suggestedFilename()).toBe(`linktre-${tree.name}-qr.png`);
+    expect((await download).suggestedFilename()).toBe(`linkpost-${tree.name}-qr.png`);
 
     await expect(dialog.getByRole('link', { name: 'Open' })).toHaveAttribute('href', url);
     await page.keyboard.press('Escape');
@@ -129,12 +129,12 @@ test.describe('trees list', () => {
     await loginWithPhone(page, user.phone);
     await expect(page.getByTestId('tree-card')).toHaveCount(10);
 
-    await page.getByRole('button', { name: 'New tree' }).click();
-    const dialog = page.getByRole('dialog', { name: 'New tree' });
+    await page.getByRole('button', { name: 'New page' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New page' });
     await dialog.getByLabel('Page name').fill(uniqueName('eleven'));
     await expect(dialog.getByText('Available')).toBeVisible();
     await dialog.getByRole('button', { name: 'Create' }).click();
-    await expect(dialog.getByRole('alert')).toContainText('You can have at most 10 trees');
+    await expect(dialog.getByRole('alert')).toContainText('You can have at most 10 pages');
   });
 
   test("another user's tree cannot be opened", async ({ page }) => {
@@ -142,15 +142,15 @@ test.describe('trees list', () => {
     const { tree } = await seedTree(other, { title: 'Private' });
     await loginWithPhone(page);
     await page.goto(`/trees/${tree.id}`);
-    await expect(page.getByRole('alert')).toContainText('You do not own this tree');
+    await expect(page.getByRole('alert')).toContainText('You do not own this page');
     await expect(page.getByText('Private')).toBeHidden();
-    await page.getByRole('link', { name: 'Back to trees' }).click();
+    await page.getByRole('link', { name: 'Back to pages' }).click();
     await expect(page).toHaveURL(/\/trees$/);
   });
 
   test('a missing tree shows an error', async ({ page }) => {
     await loginWithPhone(page);
     await page.goto('/trees/doesNotExist123');
-    await expect(page.getByRole('alert')).toContainText('Tree not found');
+    await expect(page.getByRole('alert')).toContainText('Page not found');
   });
 });

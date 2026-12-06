@@ -42,7 +42,7 @@ export function ShareDialog({ tree, onClose }: { tree: Tree | null; onClose: () 
     if (!canvas) return;
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = `linktre-${tree.name}-qr.png`;
+    a.download = `linkpost-${tree.name}-qr.png`;
     a.click();
   };
 

@@ -166,13 +166,13 @@ test.describe('tree editor: links', () => {
         ? route.fulfill({
             status: 403,
             contentType: 'application/json',
-            body: JSON.stringify({ status: 403, code: 'TREE_FORBIDDEN', msg: 'You do not own this tree', data: null }),
+            body: JSON.stringify({ status: 403, code: 'TREE_FORBIDDEN', msg: 'You do not own this page', data: null }),
           })
         : route.fallback(),
     );
     const toggle = linkRow(page, 'A').getByRole('switch');
     await toggle.click();
-    await expect(page.getByText('You do not own this tree')).toBeVisible();
+    await expect(page.getByText('You do not own this page')).toBeVisible();
     await expect(toggle).toBeChecked();
   });
 

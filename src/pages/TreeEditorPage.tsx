@@ -25,6 +25,7 @@ const draftFrom = (t: Tree): AppearanceDraft => ({
   avatarUrl: t.avatarUrl,
   socials: t.socials,
   theme: t.theme,
+  hideFromSearch: t.hideFromSearch,
 });
 
 const cleanSocials = (s: Socials): Socials =>
@@ -55,6 +56,7 @@ export function TreeEditorPage() {
     const socials = cleanSocials(draft.socials);
     if (JSON.stringify(socials) !== JSON.stringify(cleanSocials(tree.socials))) c.socials = socials;
     if (JSON.stringify(draft.theme) !== JSON.stringify(tree.theme)) c.theme = draft.theme;
+    if (draft.hideFromSearch !== tree.hideFromSearch) c.hideFromSearch = draft.hideFromSearch;
     return c;
   }, [tree, draft]);
   const dirty = Object.keys(changes).length > 0;
@@ -64,7 +66,7 @@ export function TreeEditorPage() {
       <Stack spacing={2}>
         <Alert severity="error">{errorMessage(error)}</Alert>
         <Button component={RouterLink} to="/trees" startIcon={<ArrowBackRoundedIcon />} sx={{ alignSelf: 'flex-start' }}>
-          Back to trees
+          Back to pages
         </Button>
       </Stack>
     );
@@ -82,7 +84,7 @@ export function TreeEditorPage() {
   return (
     <Stack spacing={3}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
-        <IconButton component={RouterLink} to="/trees" aria-label="Back to trees">
+        <IconButton component={RouterLink} to="/trees" aria-label="Back to pages">
           <ArrowBackRoundedIcon />
         </IconButton>
         <Box sx={{ minWidth: 0, flexGrow: 1 }}>

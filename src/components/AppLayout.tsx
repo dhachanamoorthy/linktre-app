@@ -53,11 +53,11 @@ export function AppLayout() {
             >
               <AccountTreeRoundedIcon color="primary" />
               <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
-                LinkTre
+                Linkpost
               </Typography>
             </Box>
             <Button component={RouterLink} to="/trees" color="inherit" sx={{ ml: 2 }}>
-              My trees
+              My pages
             </Button>
             <Box sx={{ flexGrow: 1 }} />
             <IconButton onClick={(e) => setAnchor(e.currentTarget)} aria-label="Account menu">
