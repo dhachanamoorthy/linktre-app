@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback (public/_redirects does the same; kept for local `netlify dev`).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

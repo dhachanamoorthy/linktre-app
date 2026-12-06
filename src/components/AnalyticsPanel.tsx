@@ -1,0 +1,110 @@
+import {
+  Alert,
+  Box,
+  Card,
+  LinearProgress,
+  Skeleton,
+  Stack,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
+import { LineChart } from '@mui/x-charts/LineChart';
+import { useState } from 'react';
+import { errorMessage } from '../lib/api';
+import { useAnalytics } from '../lib/queries';
+
+function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <Card sx={{ p: 2 }}>
+      <Typography variant="body2" color="text.secondary">
+        {label}
+      </Typography>
+      <Typography variant="h5">{value}</Typography>
+      {hint && (
+        <Typography variant="caption" color="text.secondary">
+          {hint}
+        </Typography>
+      )}
+    </Card>
+  );
+}
+
+const shortDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+export function AnalyticsPanel({ treeId }: { treeId: string }) {
+  const [days, setDays] = useState(30);
+  const { data, isPending, error } = useAnalytics(treeId, days);
+
+  if (error) return <Alert severity="error">{errorMessage(error)}</Alert>;
+
+  const ctr = data && data.period.views > 0 ? `${Math.round((data.period.clicks / data.period.views) * 100)}%` : '–';
+  const maxClicks = Math.max(1, ...(data?.links.map((l) => l.clicks) ?? [0]));
+
+  return (
+    <Stack spacing={2}>
+      <ToggleButtonGroup exclusive size="small" value={days} onChange={(_e, v: number | null) => v && setDays(v)} sx={{ alignSelf: 'flex-start' }}>
+        <ToggleButton value={7}>7 days</ToggleButton>
+        <ToggleButton value={30}>30 days</ToggleButton>
+        <ToggleButton value={90}>90 days</ToggleButton>
+      </ToggleButtonGroup>
+
+      {isPending || !data ? (
+        <Skeleton variant="rounded" height={360} />
+      ) : (
+        <>
+          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)' } }}>
+            <StatCard label="Views" value={data.period.views.toLocaleString()} hint={`${data.totals.views.toLocaleString()} all time`} />
+            <StatCard label="Clicks" value={data.period.clicks.toLocaleString()} hint={`${data.totals.clicks.toLocaleString()} all time`} />
+            <StatCard label="Click rate" value={ctr} hint="Clicks per view" />
+          </Box>
+
+          <Card sx={{ p: 2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+              Activity
+            </Typography>
+            <LineChart
+              height={260}
+              xAxis={[{ scaleType: 'point', data: data.daily.map((d) => shortDate(d.date)) }]}
+              series={[
+                { data: data.daily.map((d) => d.views), label: 'Views', showMark: false, area: true },
+                { data: data.daily.map((d) => d.clicks), label: 'Clicks', showMark: false },
+              ]}
+              margin={{ left: 0, right: 10 }}
+            />
+            <Typography variant="caption" color="text.secondary">
+              Days are in UTC.
+            </Typography>
+          </Card>
+
+          <Card sx={{ p: 2 }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1.5 }}>
+              Clicks per link (all time)
+            </Typography>
+            {data.links.length === 0 ? (
+              <Typography color="text.secondary">No links yet.</Typography>
+            ) : (
+              <Stack spacing={1.5}>
+                {data.links.map((l) => (
+                  <div key={l.id}>
+                    <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                      <Typography variant="body2" noWrap sx={{ color: l.enabled ? 'text.primary' : 'text.disabled' }}>
+                        {l.title}
+                        {!l.enabled && ' (hidden)'}
+                      </Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                        {l.clicks.toLocaleString()}
+                      </Typography>
+                    </Stack>
+                    <LinearProgress variant="determinate" value={(l.clicks / maxClicks) * 100} sx={{ height: 6, borderRadius: 3 }} />
+                  </div>
+                ))}
+              </Stack>
+            )}
+          </Card>
+        </>
+      )}
+    </Stack>
+  );
+}
