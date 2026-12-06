@@ -7,9 +7,11 @@ import {
   ButtonBase,
   Card,
   CircularProgress,
+  FormControlLabel,
   InputAdornment,
   MenuItem,
   Stack,
+  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -28,6 +30,7 @@ import type { NameStatus } from './useNameCheck';
 
 export interface AppearanceDraft extends PreviewData {
   name: string;
+  hideFromSearch: boolean;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -231,6 +234,18 @@ export function AppearancePanel({
             />
           ))}
         </Stack>
+      </Section>
+
+      <Section title="Search engines">
+        <FormControlLabel
+          control={<Switch checked={draft.hideFromSearch} onChange={(e) => set('hideFromSearch', e.target.checked)} />}
+          label="Hide from search engines"
+        />
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          {draft.hideFromSearch
+            ? 'Google and AI search tools are asked not to list this page. Anyone with the link can still open it.'
+            : 'Your page can show up in Google and AI search results, which helps people find you.'}
+        </Typography>
       </Section>
 
       {error && <Alert severity="error">{error}</Alert>}

@@ -7,7 +7,7 @@ export function NotFoundPage() {
       <Typography variant="h4">Page not found</Typography>
       <Typography color="text.secondary">That page does not exist.</Typography>
       <Button component={RouterLink} to="/trees" variant="contained">
-        Go to your trees
+        Go to your pages
       </Button>
     </Stack>
   );

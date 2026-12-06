@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { API_URL, loginWithPhone, newPhoneUser, PNG_1PX, seedTree, SITE_URL, uniqueName } from './helpers';
+import { API_URL, STORAGE_HOST, loginWithPhone, newPhoneUser, PNG_1PX, seedTree, SITE_URL, uniqueName } from './helpers';
 
 /** The scrolling inner box of the phone preview, which carries the theme styles. */
 const previewScreen = (page: Page) => page.getByLabel('Page preview').locator('> div').first();
@@ -149,6 +149,27 @@ test.describe('tree editor: appearance', () => {
     expect((await check.json()).data).toMatchObject({ available: true });
   });
 
+  test('hide from search engines: noindex on the public page, page still works', async ({ page, request }) => {
+    const { user, tree } = await openAppearance(page, { links: ['A'] });
+    const toggle = page.getByRole('switch', { name: 'Hide from search engines' });
+    await expect(toggle).not.toBeChecked();
+    await expect(page.getByText('Your page can show up in Google and AI search results')).toBeVisible();
+
+    await toggle.click();
+    await expect(page.getByText('Anyone with the link can still open it.')).toBeVisible();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    expect((await user.call<{ hideFromSearch: boolean }>('GET', `/trees/${tree.id}`)).hideFromSearch).toBe(true);
+
+    const html = await (await request.get(`${SITE_URL}/${tree.name}`)).text();
+    expect(html).toContain('<meta name="robots" content="noindex, nofollow"/>');
+    expect(html).not.toContain('application/ld+json');
+    expect(html).toContain('>A</a>');
+
+    const sitemap = await (await request.get(`${API_URL}/public/sitemap`)).json();
+    expect(sitemap.data.pages.map((p: { name: string }) => p.name)).not.toContain(tree.name);
+  });
+
   test('avatar upload: image goes to storage; wrong type and big files are refused', async ({ page }) => {
     const { user, tree } = await openAppearance(page);
     const input = page.locator('input[type=file]');
@@ -161,7 +182,7 @@ test.describe('tree editor: appearance', () => {
 
     await input.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG_1PX });
     const previewImg = page.getByLabel('Page preview').locator('img');
-    await expect(previewImg).toHaveAttribute('src', /127\.0\.0\.1:9199\/.*profile_pic%2F/);
+    await expect(previewImg).toHaveAttribute('src', new RegExp(`${STORAGE_HOST.replace(/\./g, '\\.')}/.*profile_pic%2F`));
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('All changes saved')).toBeVisible();
     const saved = await user.call<{ avatarUrl: string | null }>('GET', `/trees/${tree.id}`);
@@ -206,7 +227,7 @@ test.describe('tree editor: analytics', () => {
     }
 
     // The trees list shows the same totals.
-    await page.getByRole('link', { name: 'Back to trees' }).click();
+    await page.getByRole('link', { name: 'Back to pages' }).click();
     const card = page.getByTestId('tree-card');
     await expect(card.getByLabel('Page views')).toHaveText('4');
     await expect(card.getByLabel('Link clicks')).toHaveText('3');

@@ -108,9 +108,9 @@ export function TreesPage() {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
         <div>
           <Typography variant="h4">
-            {me?.displayName ? `Hi, ${me.displayName.split(' ')[0]}` : 'Your trees'}
+            {me?.displayName ? `Hi, ${me.displayName.split(' ')[0]}` : 'Your pages'}
           </Typography>
-          <Typography color="text.secondary">Each tree is a public page of links you can share anywhere.</Typography>
+          <Typography color="text.secondary">Each page is a free public page of links you can share anywhere.</Typography>
         </div>
         <Button
           variant="contained"
@@ -119,7 +119,7 @@ export function TreesPage() {
           onClick={() => setCreating(true)}
           sx={{ alignSelf: { sm: 'center' } }}
         >
-          New tree
+          New page
         </Button>
       </Stack>
 
@@ -140,12 +140,12 @@ export function TreesPage() {
       ) : (
         !error && (
           <Card sx={{ textAlign: 'center', py: 8, px: 2, borderStyle: 'dashed' }}>
-            <Typography variant="h6">No trees yet</Typography>
+            <Typography variant="h6">No pages yet</Typography>
             <Typography color="text.secondary" sx={{ mb: 3 }}>
               Create your first tree, add a few links, and share one URL everywhere.
             </Typography>
             <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={() => setCreating(true)}>
-              Create a tree
+              Create a page
             </Button>
           </Card>
         )

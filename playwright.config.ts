@@ -20,6 +20,9 @@ const viteEnv = {
   VITE_API_URL: API_URL,
   VITE_PUBLIC_SITE_URL: SITE_URL,
   VITE_USE_EMULATORS: 'true',
+  // Set by `firebase emulators:exec` (see ../linktre/firebase.test.json for the test ports).
+  VITE_AUTH_EMULATOR_HOST: process.env.FIREBASE_AUTH_EMULATOR_HOST ?? '127.0.0.1:9299',
+  VITE_STORAGE_EMULATOR_HOST: process.env.FIREBASE_STORAGE_EMULATOR_HOST ?? '127.0.0.1:9399',
   VITE_FIREBASE_API_KEY: 'fake-api-key',
   VITE_FIREBASE_AUTH_DOMAIN: 'localhost',
   VITE_FIREBASE_PROJECT_ID: 'demo-linktre',
@@ -70,6 +73,7 @@ export default defineConfig({
         ...process.env,
         NEXT_PUBLIC_API_URL: API_URL,
         NEXT_PUBLIC_DASHBOARD_URL: APP_URL,
+        NEXT_PUBLIC_SITE_URL: SITE_URL,
         NEXT_DIST_DIR: '.next-e2e',
       } as Record<string, string>,
     },

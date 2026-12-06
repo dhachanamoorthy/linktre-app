@@ -85,7 +85,7 @@ export function LoginPage() {
           <Stack spacing={3}>
             <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
               <AccountTreeRoundedIcon color="primary" sx={{ fontSize: 44 }} />
-              <Typography variant="h5">Welcome to LinkTre</Typography>
+              <Typography variant="h5">Welcome to Linkpost</Typography>
               <Typography color="text.secondary">One page for all your links.</Typography>
             </Stack>
 

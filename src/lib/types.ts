@@ -33,6 +33,8 @@ export interface Tree {
   avatarUrl: string | null;
   socials: Socials;
   theme: TreeTheme;
+  /** Kept out of search engines and the sitemap. */
+  hideFromSearch: boolean;
   views: number;
   clicks: number;
   linkCount: number;
@@ -41,7 +43,7 @@ export interface Tree {
 }
 
 export type TreeUpdate = Partial<
-  Pick<Tree, 'name' | 'title' | 'bio' | 'avatarUrl' | 'socials' | 'theme'>
+  Pick<Tree, 'name' | 'title' | 'bio' | 'avatarUrl' | 'socials' | 'theme' | 'hideFromSearch'>
 >;
 
 export interface Link {

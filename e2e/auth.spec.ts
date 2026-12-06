@@ -5,7 +5,7 @@ test.describe('sign-in', () => {
   test('protected pages redirect to login, and back after signing in', async ({ page }) => {
     await page.goto('/profile');
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('heading', { name: 'Welcome to LinkTre' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome to Linkpost' })).toBeVisible();
     await loginWithPhone(page, randomPhone(), /\/profile$/);
     await expect(page.getByRole('heading', { name: 'Profile' })).toBeVisible();
   });
@@ -83,7 +83,7 @@ test.describe('sign-in', () => {
     await loginWithPhone(page);
     await page.reload();
     await expect(page).toHaveURL(/\/trees$/);
-    await expect(page.getByRole('button', { name: 'New tree' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'New page' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Account menu' }).click();
     await page.getByRole('menuitem', { name: 'Sign out' }).click();
@@ -107,7 +107,7 @@ test.describe('sign-in', () => {
     await expect(page).toHaveURL(/\/trees$/);
     await page.goto('/no-such-page');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-    await page.getByRole('link', { name: 'Go to your trees' }).click();
+    await page.getByRole('link', { name: 'Go to your pages' }).click();
     await expect(page).toHaveURL(/\/trees$/);
   });
 });
