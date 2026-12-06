@@ -18,7 +18,7 @@ export const BUTTON_STYLES = presetsJson.buttonStyles as Record<
 >;
 export const FONTS = presetsJson.fonts as Record<FontFamily, { label: string; css: string }>;
 
-/** Everything needed to draw a public page. Same logic as linktre-client/lib/theme.ts. */
+/** Everything needed to draw a public page. */
 export interface ResolvedTheme {
   background: string;
   text: string;

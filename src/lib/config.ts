@@ -4,7 +4,8 @@ const stripSlash = (s: string | undefined) => (s ?? '').replace(/\/+$/, '');
 
 export const config = {
   apiUrl: stripSlash(env.VITE_API_URL) || 'http://localhost:8000',
-  publicSiteUrl: stripSlash(env.VITE_PUBLIC_SITE_URL) || 'http://localhost:3001',
+  /** Public pages are on this same site; set the variable only if their address differs. */
+  publicSiteUrl: stripSlash(env.VITE_PUBLIC_SITE_URL) || window.location.origin,
   useEmulators: env.VITE_USE_EMULATORS === 'true',
   /** host:port of the emulators; the defaults match `npm run emulators` in linktre. */
   emulators: {

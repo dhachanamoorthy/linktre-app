@@ -103,9 +103,10 @@ test.describe('sign-in', () => {
     await loginWithPhone(page);
     await page.goto('/home');
     await expect(page).toHaveURL(/\/trees$/);
-    await page.goto('/');
+    await page.goto('/'); // the landing page; its button takes signed-in people to their pages
+    await page.getByRole('link', { name: 'Create your free page' }).first().click();
     await expect(page).toHaveURL(/\/trees$/);
-    await page.goto('/no-such-page');
+    await page.goto('/trees/no/such/page');
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
     await page.getByRole('link', { name: 'Go to your pages' }).click();
     await expect(page).toHaveURL(/\/trees$/);
