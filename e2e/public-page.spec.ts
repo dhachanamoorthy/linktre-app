@@ -132,7 +132,7 @@ test.describe('public page', () => {
 
   test('the landing page sells "free" and is ready for search and AI', async ({ page }) => {
     await page.goto(SITE_URL);
-    await expect(page).toHaveTitle(/Linkpost: Free link in bio page/);
+    await expect(page).toHaveTitle(/Linkpost: Free link tree and link in bio page/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('One free page for all your links');
     await expect(page.getByText('100% free · No credit card')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create your free page' }).first()).toHaveAttribute(

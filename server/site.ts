@@ -6,12 +6,18 @@
 export const SITE_NAME = 'Linkpost';
 export const TAGLINE = 'One free page for all your links';
 export const DESCRIPTION =
-  'Linkpost is a completely free link-in-bio page builder. Put all your links, socials and projects on one page, ' +
+  'Linkpost is a completely free link tree and link-in-bio page builder. Put all your links, socials and projects on one page, ' +
   'pick a theme, share it with a QR code and see what people click. No paid plans, no credit card.';
 
 export const LIMITS = { pagesPerAccount: 10, linksPerPage: 100, analyticsDays: 90 } as const;
 
 export const KEYWORDS = [
+  'link tree',
+  'free link tree',
+  'link tree maker',
+  'link tree alternative',
+  'linktree alternative',
+  'link tree for instagram',
   'link in bio',
   'free link in bio',
   'link in bio page',
@@ -31,8 +37,8 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'Yes. Every feature is free: themes, analytics, QR codes and up to 10 pages. There is no paid plan and no credit card.',
   },
   {
-    q: 'What is a link-in-bio page?',
-    a: 'Most social apps let you add only one link to your profile. A link-in-bio page is that one link: a simple page that lists all your other links, so followers can find your shop, videos, portfolio or socials.',
+    q: 'What is a link tree (link-in-bio page)?',
+    a: 'A link tree, also called a link-in-bio page, is one page that lists all your links. Most social apps let you add only one link to your profile, so you share your link tree there, and followers can find your shop, videos, portfolio or socials.',
   },
   {
     q: 'How many links can I add?',
