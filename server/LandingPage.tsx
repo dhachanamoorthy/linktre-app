@@ -70,7 +70,7 @@ const structuredData = (siteUrl: string) => ({
 /** The landing page at "/". */
 export const landingDocument = (siteUrl: string) => (
   <Document
-    title={`${SITE_NAME}: Free link in bio page for all your links`}
+    title={`${SITE_NAME}: Free link tree and link in bio page`}
     shareTitle={`${SITE_NAME}: ${TAGLINE}`}
     description={DESCRIPTION}
     keywords={KEYWORDS}
@@ -89,7 +89,7 @@ export const landingDocument = (siteUrl: string) => (
           <p className="badge">100% free · No credit card</p>
           <h1>{TAGLINE}</h1>
           <p className="lead">
-            {SITE_NAME} is a free link-in-bio page. Put your profiles, shop, videos and projects on one simple page, pick
+            {SITE_NAME} is a free link tree (link-in-bio page). Put your profiles, shop, videos and projects on one simple page, pick
             a theme, and see what people click.
           </p>
           <div className="actions">
