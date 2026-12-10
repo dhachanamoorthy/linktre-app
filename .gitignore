@@ -12,3 +12,6 @@ dist-server-e2e
 .netlify
 playwright-report
 test-results
+
+# Claude Code personal settings
+.claude/settings.local.json
