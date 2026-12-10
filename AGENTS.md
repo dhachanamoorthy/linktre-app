@@ -4,6 +4,8 @@ One Netlify site with two parts: the **dashboard** (`src/`, below) and the **pub
 
 The dashboard is a single-page app where users sign in and manage their link trees: links (drag to reorder, hide, edit), appearance (profile, theme, socials) with a live phone preview, analytics, sharing (QR code). Vite 8, React 19, TypeScript, MUI 9, TanStack Query 5, React Router 7, Firebase 13 (Auth and Storage only).
 
+**Start with [docs/CODEMAP.md](docs/CODEMAP.md)**: pages, hooks and public-page files, and where each kind of change goes. Update it when you add, move or delete one.
+
 ## The Linkpost system
 
 | Repo | Role |
