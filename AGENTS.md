@@ -14,7 +14,7 @@ The dashboard is a single-page app where users sign in and manage their link tre
 | `linktre-app` (this one) | Dashboard and public pages |
 | `../linktre-client` | Old Next.js public site, replaced by `server/` here; don't add to it |
 
-Default branch is `development`; branch from and merge into it.
+Default branch is `master`; branch from and merge into it.
 
 ## Commands
 
