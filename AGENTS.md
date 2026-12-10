@@ -29,7 +29,11 @@ npm run test:e2e   # Playwright against the whole stack, see "Browser e2e tests"
 npm run test:e2e:ui  # same, in Playwright's UI mode
 ```
 
-`../linktre/scripts/check-all.sh` runs lint, typecheck, unit tests and build in all three repos, then both e2e suites (`--quick` skips the e2e).
+`../linktre/scripts/check-all.sh` runs lint, typecheck, unit tests and build in both repos, then both e2e suites (`--quick` skips the e2e).
+
+## Working with agents
+
+`/feature <description>` runs the `feature-builder` agent (plan, tests first, implement, optimise, verify, sync docs) and then the `quality-reviewer` agent, looping until it passes. Definitions: `.claude/agents/`, `.claude/skills/feature/`; guardrails (no push/merge/deploy, no `.env`) in `.claude/settings.json`. The same agents exist in `../linktre`; keep them in step. `../linktre/scripts/verify-changed.sh [--quick]` runs only the checks the change needs.
 
 ## Configuration
 
