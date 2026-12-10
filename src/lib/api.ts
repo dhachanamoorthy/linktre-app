@@ -3,6 +3,7 @@ import { config } from './config';
 import { auth } from './firebase';
 import type {
   Link,
+  LinkUpdate,
   NameAvailability,
   Tree,
   TreeAnalytics,
@@ -78,9 +79,12 @@ export const api = {
     call<NameAvailability>(http.get(`/trees/names/${encodeURIComponent(name)}/available`)),
 
   listLinks: (treeId: string) => call<Link[]>(http.get(`/trees/${treeId}/links`)),
-  createLink: (treeId: string, body: { title: string; url: string; enabled?: boolean }) =>
+  createLink: (
+    treeId: string,
+    body: { title: string; url: string; enabled?: boolean; startsAt?: string | null; endsAt?: string | null },
+  ) =>
     call<Link>(http.post(`/trees/${treeId}/links`, body)),
-  updateLink: (treeId: string, linkId: string, body: Partial<Pick<Link, 'title' | 'url' | 'enabled'>>) =>
+  updateLink: (treeId: string, linkId: string, body: LinkUpdate) =>
     call<Link>(http.patch(`/trees/${treeId}/links/${linkId}`, body)),
   deleteLink: (treeId: string, linkId: string) =>
     call<{ id: string }>(http.delete(`/trees/${treeId}/links/${linkId}`)),

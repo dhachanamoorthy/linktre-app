@@ -1,10 +1,12 @@
 import { Box } from '@mui/material';
+import { isLive, useNow } from '../lib/schedule';
 import type { Link } from '../lib/types';
 import '../public/page.css';
 import { PublicPage, type PublicPageData } from '../public/PublicPage';
 
-/** The public page inside a phone frame. */
+/** The public page inside a phone frame: shows the links visitors see right now (`isLive`). */
 export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Link[] }) {
+  const now = useNow();
   return (
     <Box
       sx={{
@@ -23,7 +25,7 @@ export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Lin
       <PublicPage
         preview
         page={tree}
-        links={links.filter((l) => l.enabled).map((l) => ({ id: l.id, title: l.title, href: l.url }))}
+        links={links.filter((l) => isLive(l, now)).map((l) => ({ id: l.id, title: l.title, href: l.url }))}
       />
     </Box>
   );

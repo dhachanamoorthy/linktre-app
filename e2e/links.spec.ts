@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test';
-import { API_URL, keyboardMove, linkRow, linkRowTitles, loginWithPhone, newPhoneUser, previewLinkTitles, seedTree } from './helpers';
+import {
+  API_URL,
+  keyboardMove,
+  linkRow,
+  linkRowTitles,
+  loginWithPhone,
+  newPhoneUser,
+  previewLinkTitles,
+  seedTree,
+  SITE_URL,
+} from './helpers';
+
+/** A `datetime-local` value `hours` from now, in this machine's time zone (the browser's too). */
+const localInput = (hours: number) => {
+  const d = new Date(Date.now() + hours * 3_600_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
 
 test.describe('tree editor: links', () => {
   test('add a link: validation, https added, preview updates', async ({ page }) => {
@@ -186,5 +203,69 @@ test.describe('tree editor: links', () => {
     await expect(page).toHaveURL(/tab=appearance/);
     await page.getByRole('tab', { name: /Links/ }).click();
     await expect(page).not.toHaveURL(/tab=/);
+  });
+
+  test('schedule a link: status chip, preview and public page follow the window', async ({ page }) => {
+    const user = await newPhoneUser();
+    const { tree } = await seedTree(user, { links: ['Always', 'Launch'] });
+    await loginWithPhone(page, user.phone);
+    await page.goto(`/trees/${tree.id}`);
+    const publicTitles = async () => {
+      const visitor = await page.context().newPage();
+      await visitor.goto(`${SITE_URL}/${tree.name}`);
+      const titles = await visitor.getByRole('listitem').getByRole('link').allInnerTexts();
+      await visitor.close();
+      return titles;
+    };
+
+    const row = linkRow(page, 'Launch');
+    const dialog = page.getByRole('dialog');
+    const tomorrow = localInput(24);
+    await row.getByRole('button', { name: 'Schedule' }).click();
+    await expect(dialog.getByRole('button', { name: 'Clear schedule' })).toBeDisabled();
+
+    // The end must be after the start.
+    await dialog.getByLabel('Show from').fill(tomorrow);
+    await dialog.getByLabel('Show until').fill(localInput(2));
+    await expect(dialog.getByText('Must be after the start')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    // Starts tomorrow: scheduled, hidden from visitors, still listed in the editor.
+    await dialog.getByLabel('Show until').fill('');
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(row.getByText('Scheduled', { exact: true })).toBeVisible();
+    expect(await previewLinkTitles(page)).toEqual(['Always']);
+    await expect.poll(publicTitles).toEqual(['Always']);
+
+    // Saved in UTC and shown back in local time.
+    await page.reload();
+    await expect(row.getByText('Scheduled', { exact: true })).toBeVisible();
+    await row.getByRole('button', { name: 'Schedule' }).click();
+    await expect(dialog.getByLabel('Show from')).toHaveValue(tomorrow);
+
+    // In the window with an end: "Live until …", visible again.
+    await dialog.getByLabel('Show from').fill(localInput(-1));
+    await dialog.getByLabel('Show until').fill(localInput(3));
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(row.getByText(/^Live until /)).toBeVisible();
+    await expect.poll(() => previewLinkTitles(page)).toEqual(['Always', 'Launch']);
+    await expect.poll(publicTitles).toEqual(['Always', 'Launch']);
+
+    // Ended: expired, hidden, but kept in the editor.
+    await row.getByRole('button', { name: 'Schedule' }).click();
+    await dialog.getByLabel('Show from').fill(localInput(-3));
+    await dialog.getByLabel('Show until').fill(localInput(-1));
+    await dialog.getByRole('button', { name: 'Save' }).click();
+    await expect(row.getByText('Expired', { exact: true })).toBeVisible();
+    await expect.poll(() => previewLinkTitles(page)).toEqual(['Always']);
+    await expect.poll(publicTitles).toEqual(['Always']);
+    await expect(page.getByTestId('link-row')).toHaveCount(2);
+
+    // Clearing the schedule makes it an ordinary link again.
+    await row.getByRole('button', { name: 'Schedule' }).click();
+    await dialog.getByRole('button', { name: 'Clear schedule' }).click();
+    await expect(row.getByText(/Scheduled|Expired|Live until/)).toHaveCount(0);
+    await expect.poll(publicTitles).toEqual(['Always', 'Launch']);
   });
 });

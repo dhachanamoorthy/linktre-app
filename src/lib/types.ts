@@ -53,9 +53,16 @@ export interface Link {
   enabled: boolean;
   position: number;
   clicks: number;
+  /** ISO time the link starts showing on the public page; null = no start. */
+  startsAt: string | null;
+  /** ISO time the link stops showing (exclusive); null = no end. */
+  endsAt: string | null;
   createdAt: string | null;
   updatedAt: string | null;
 }
+
+/** Body of `PATCH /trees/:id/links/:linkId`; null clears `startsAt`/`endsAt`. */
+export type LinkUpdate = Partial<Pick<Link, 'title' | 'url' | 'enabled' | 'startsAt' | 'endsAt'>>;
 
 export interface User {
   uid: string;

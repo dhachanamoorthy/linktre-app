@@ -19,12 +19,18 @@ import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
+import EventRoundedIcon from '@mui/icons-material/EventRounded';
 import TouchAppRoundedIcon from '@mui/icons-material/TouchAppRounded';
 import {
   Box,
   Button,
   Card,
   Chip,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogContentText,
+  DialogTitle,
   IconButton,
   Skeleton,
   Stack,
@@ -35,6 +41,7 @@ import {
 } from '@mui/material';
 import { useState } from 'react';
 import { useLinkMutations } from '../lib/queries';
+import { formatWhen, isLive, type Schedule, scheduleEdit, scheduleStatus, toLocalInput, useNow } from '../lib/schedule';
 import type { Link } from '../lib/types';
 import { isValidUrl, normaliseUrl } from '../lib/validation';
 import { ConfirmDialog } from './ConfirmDialog';
@@ -101,18 +108,108 @@ function LinkForm({
   );
 }
 
+/** "Show from / until" for one link, in the browser's time zone; saved as UTC. Mounted only while open. */
+function ScheduleDialog({
+  link,
+  onClose,
+  onSave,
+}: {
+  link: Link;
+  onClose: () => void;
+  onSave: (value: Partial<Schedule>) => void;
+}) {
+  const [from, setFrom] = useState(toLocalInput(link.startsAt));
+  const [until, setUntil] = useState(toLocalInput(link.endsAt));
+  // Only edited fields are sent; `invalid` is the API's INVALID_SCHEDULE rule. An end in the past is fine.
+  const { changes, invalid } = scheduleEdit(link, from, until);
+  const save = (value: Partial<Schedule>) => {
+    if (Object.keys(value).length > 0) onSave(value);
+    onClose();
+  };
+
+  return (
+    <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
+      <DialogTitle>Schedule "{link.title}"</DialogTitle>
+      <DialogContent>
+        <DialogContentText sx={{ mb: 2 }}>
+          The link shows on your page only between these times (your time zone). Leave a field empty for no limit.
+        </DialogContentText>
+        <Stack spacing={2} sx={{ pt: 1 }}>
+          <TextField
+            label="Show from"
+            type="datetime-local"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+          <TextField
+            label="Show until"
+            type="datetime-local"
+            value={until}
+            onChange={(e) => setUntil(e.target.value)}
+            error={invalid}
+            helperText={invalid ? 'Must be after the start' : undefined}
+            slotProps={{ inputLabel: { shrink: true } }}
+          />
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button
+          color="inherit"
+          sx={{ mr: 'auto' }}
+          disabled={!link.startsAt && !link.endsAt}
+          onClick={() => save({ startsAt: null, endsAt: null })}
+        >
+          Clear schedule
+        </Button>
+        <Button onClick={onClose}>Cancel</Button>
+        <Button
+          variant="contained"
+          disabled={invalid}
+          onClick={() => save(changes)}
+        >
+          Save
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
+/** "Scheduled", "Expired" or "Live until …"; nothing for links without a schedule. */
+function ScheduleChip({ link, now }: { link: Link; now: number }) {
+  const status = scheduleStatus(link, now);
+  if (!status) return null;
+  const range = [link.startsAt && `from ${formatWhen(link.startsAt)}`, link.endsAt && `until ${formatWhen(link.endsAt)}`]
+    .filter(Boolean)
+    .join(' ');
+  const chip =
+    status === 'scheduled' ? (
+      <Chip size="small" color="info" variant="outlined" label="Scheduled" />
+    ) : status === 'expired' ? (
+      <Chip size="small" variant="outlined" label="Expired" />
+    ) : (
+      <Chip size="small" color="success" variant="outlined" label={`Live until ${formatWhen(link.endsAt!)}`} />
+    );
+  return <Tooltip title={`Shown ${range}`}>{chip}</Tooltip>;
+}
+
 function LinkRow({
   link,
+  now,
   onToggle,
   onSave,
+  onSchedule,
   onDelete,
 }: {
   link: Link;
+  now: number;
   onToggle: (enabled: boolean) => void;
   onSave: (value: { title: string; url: string }) => void;
+  onSchedule: (value: Partial<Schedule>) => void;
   onDelete: () => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const [scheduling, setScheduling] = useState(false);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: link.id });
 
@@ -123,7 +220,7 @@ function LinkRow({
       sx={{
         transform: CSS.Transform.toString(transform),
         transition,
-        opacity: link.enabled ? 1 : 0.6,
+        opacity: isLive(link, now) ? 1 : 0.6, // dimmed when visitors don't see it
         zIndex: isDragging ? 1 : 'auto',
         boxShadow: isDragging ? 8 : 0,
         position: 'relative',
@@ -185,6 +282,7 @@ function LinkRow({
               width: { xs: '100%', sm: 'auto' },
             }}
           >
+            <ScheduleChip link={link} now={now} />
             <Tooltip title="All-time clicks">
               <Chip size="small" icon={<TouchAppRoundedIcon />} label={link.clicks} variant="outlined" />
             </Tooltip>
@@ -195,6 +293,9 @@ function LinkRow({
                 slotProps={{ input: { 'aria-label': 'Visible on page' } }}
               />
             </Tooltip>
+            <IconButton onClick={() => setScheduling(true)} aria-label="Schedule">
+              <EventRoundedIcon fontSize="small" />
+            </IconButton>
             <IconButton onClick={() => setEditing(true)} aria-label="Edit link">
               <EditRoundedIcon fontSize="small" />
             </IconButton>
@@ -204,6 +305,7 @@ function LinkRow({
           </Stack>
         </Box>
       )}
+      {scheduling && <ScheduleDialog link={link} onClose={() => setScheduling(false)} onSave={onSchedule} />}
     </Card>
   );
 }
@@ -212,6 +314,7 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
   const { create, update, remove, reorder } = useLinkMutations(treeId);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState<Link | null>(null);
+  const now = useNow();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -257,8 +360,10 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
                 <LinkRow
                   key={link.id}
                   link={link}
+                  now={now}
                   onToggle={(enabled) => update.mutate({ id: link.id, enabled })}
                   onSave={(v) => update.mutate({ id: link.id, ...v })}
+                  onSchedule={(v) => update.mutate({ id: link.id, ...v })}
                   onDelete={() => setDeleting(link)}
                 />
               ))}
@@ -268,7 +373,7 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
       )}
       {links.length > 1 && (
         <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center' }}>
-          Drag the handle to reorder. Hidden links stay saved but are not shown on your page.
+          Drag the handle to reorder. Hidden, scheduled and expired links stay saved but are not shown on your page.
         </Typography>
       )}
 

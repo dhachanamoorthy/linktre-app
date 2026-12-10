@@ -30,7 +30,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 
 - `src/lib/api.ts`: one function per endpoint, `ApiError`, `errorMessage()`.
 - `src/lib/queries.ts`: `queryKeys`, query hooks (`useMe`, `useTrees`, `useTree`, `useLinks`, `useAnalytics`), mutations (`useUpdateMe`, `useCreateTree`, `useUpdateTree`, `useDeleteTree`, `useLinkMutations`; link edits are optimistic).
-- `src/lib/types.ts`: mirrors the API types. `src/lib/validation.ts`, `socials.ts`: client-side copies of the API's rules.
+- `src/lib/types.ts`: mirrors the API types. `src/lib/schedule.ts`: `isLive` (same rule as the API, used by `PhonePreview` and the link rows), status chip logic (no "Live until" for a switched-off link), `datetime-local` ⇄ UTC conversion, `scheduleEdit` (the dialog sends only edited fields, so untouched seconds survive), `useNow()`. `src/lib/validation.ts`, `socials.ts`: client-side copies of the API's rules.
 - `src/lib/config.ts`: the only reader of `VITE_*` env vars.
 
 ## Public pages (`server/`)
@@ -55,6 +55,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 | Add a dashboard page | `src/pages/`, route in `App.tsx`; **if the first segment is new**: also `src/public/routes.ts`, `netlify.toml`, `netlify/functions/public.mjs`, the API's `RESERVED_TREE_NAMES`. `server/routes.test.ts` fails if they disagree |
 | Add a theme, font or button style | `src/theme/presets.json` (ids must match `../linktre/src/module/tree/tree.constants.ts`), `lib/types.ts`; `presets.ts` resolves it |
 | Add a social network | `SOCIAL_KEYS` in `lib/types.ts`, `lib/socials.ts`, `public/SocialIcon.tsx`, API constants |
+| Change when a link is shown (schedule) | `lib/schedule.ts` `isLive` **and** `../linktre/src/module/link/link.schedule.ts`; the schedule UI is `ScheduleDialog`/`ScheduleChip` in `components/LinksPanel.tsx` |
 | Change what a visitor sees | `src/public/PublicPage.tsx` + `page.css` (preview updates too) |
 | Change SEO, share cards, structured data | `server/Document.tsx`, `server/handler.tsx` |
 | Change landing copy, limits, FAQ | `server/site.ts`, `server/LandingPage.tsx` |
@@ -65,7 +66,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 
 | Test | Covers |
 |---|---|
-| `src/lib/*.test.ts`, `src/theme/presets.test.ts` | validation, socials, theme resolution |
+| `src/lib/*.test.ts`, `src/theme/presets.test.ts` | validation, socials, schedule, theme resolution |
 | `server/handler.test.ts`, `server/routes.test.ts` | public page rendering/caching; route lists agree |
 | `e2e/*.spec.ts` (Playwright) | auth, trees, links, appearance, profile, public page, mobile; helpers in `e2e/helpers.ts` |
 
