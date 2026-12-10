@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSnackbar } from 'notistack';
 import { api, errorMessage } from './api';
-import type { Link, Tree, TreeUpdate, User } from './types';
+import type { Link, LinkUpdate, Tree, TreeUpdate, User } from './types';
 
 /** All server state goes through these hooks; keys are listed here. */
 export const queryKeys = {
@@ -106,7 +106,7 @@ export function useLinkMutations(treeId: string) {
   });
 
   const update = useMutation({
-    mutationFn: ({ id, ...body }: { id: string } & Partial<Pick<Link, 'title' | 'url' | 'enabled'>>) =>
+    mutationFn: ({ id, ...body }: { id: string } & LinkUpdate) =>
       api.updateLink(treeId, id, body),
     onMutate: ({ id, ...body }) => optimistic((links) => links.map((l) => (l.id === id ? { ...l, ...body } : l))),
     onError: rollback,
