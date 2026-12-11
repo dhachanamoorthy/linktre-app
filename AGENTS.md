@@ -41,7 +41,7 @@ Copy `.env.example` to `.env`. Vite exposes only `VITE_*` variables, read in `sr
 
 `VITE_API_URL` is used by both parts and inlined at **build** time. `VITE_PUBLIC_SITE_URL` is optional: by default public pages are on the same site as the dashboard.
 
-Deployed on Netlify (`netlify.toml`). The API's `CORS_ORIGINS` must include this site.
+Deployed on Netlify (`netlify.toml`). The API's `CORS_ORIGINS` must include this site. Security headers (no framing, nosniff, referrer policy) are set twice, and must stay in step: `[[headers]]` in `netlify.toml` for static files and the dashboard, `SECURITY_HEADERS` in `server/handler.tsx` for public pages (Netlify does not apply `[[headers]]` to function responses).
 
 ## Layout
 

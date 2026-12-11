@@ -30,3 +30,15 @@
   from = "/home/*"
   to = "/app.html"
   status = 200
+
+# Static files, including the dashboard (app.html). Public pages get theirs from the function
+# (server/handler.tsx): Netlify applies these only to files, not to function responses.
+# frame-ancestors / X-Frame-Options stop other sites framing the dashboard (clickjacking).
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    Content-Security-Policy = "frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"

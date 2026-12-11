@@ -84,6 +84,15 @@ describe('public page', () => {
     expect(headers.get('netlify-cdn-cache-control')).toContain('s-maxage=15');
   });
 
+  it('cannot be framed by other sites', async () => {
+    apiReturns({ tree, links });
+    for (const res of [await get('/ada'), await get('/'), await get('/robots.txt')]) {
+      expect(res.headers.get('x-frame-options')).toBe('DENY');
+      expect(res.headers.get('content-security-policy')).toBe("frame-ancestors 'none'");
+      expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    }
+  });
+
   it('escapes user text everywhere, including the structured data', async () => {
     const evil = '</script><script>alert(1)</script>';
     apiReturns({ tree: { ...tree, title: evil, bio: evil }, links: [{ ...links[0], title: evil }] });
