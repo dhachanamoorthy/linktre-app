@@ -50,7 +50,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Can I customise how my page looks?',
-    a: 'Choose from 6 themes, 4 button styles and 4 fonts, set your own button and background colours, and add a photo, bio and icons for Instagram, YouTube, X, TikTok, LinkedIn, GitHub, Facebook and your website.',
+    a: 'Choose from 6 themes, 4 button styles and 4 fonts, set your own button and background colours, and add a photo, bio and icons for Instagram, YouTube, X, TikTok, Threads, Twitch, Spotify, LinkedIn, GitHub, Facebook, WhatsApp, email and your website. Group links under section headers and dividers, and feature the one that matters most.',
   },
   {
     q: 'Can I keep my page out of Google?',

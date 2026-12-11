@@ -121,6 +121,42 @@ test.describe('tree editor: appearance', () => {
     });
   });
 
+  test('email, WhatsApp and the new networks: validated, normalised, linked on the public page', async ({ page }) => {
+    const { user, tree } = await openAppearance(page);
+    const save = page.getByRole('button', { name: 'Save', exact: true });
+
+    const email = page.getByLabel('Email');
+    await email.fill('not an email');
+    await expect(page.getByText('Enter an email address like me@example.com')).toBeVisible();
+    await expect(save).toBeDisabled();
+    await email.fill('me@example.org');
+
+    const whatsapp = page.getByLabel('WhatsApp');
+    await whatsapp.fill('wa.me/15555550100');
+    await expect(page.getByText('Enter your number with the country code')).toBeVisible();
+    await whatsapp.fill('1 (555) 555-0100');
+    await whatsapp.blur();
+    await expect(whatsapp).toHaveValue('+15555550100');
+
+    await page.getByLabel('Twitch').fill('twitch.tv/me');
+    await page.getByLabel('Twitch').blur();
+    await expect(page.getByLabel('Twitch')).toHaveValue('https://twitch.tv/me');
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(page.getByText('All changes saved')).toBeVisible();
+    expect((await user.call<{ socials: Record<string, string> }>('GET', `/trees/${tree.id}`)).socials).toEqual({
+      email: 'me@example.org',
+      whatsapp: '+15555550100',
+      twitch: 'https://twitch.tv/me',
+    });
+
+    await page.goto(`${SITE_URL}/${tree.name}`);
+    const socials = page.getByRole('navigation', { name: 'Social profiles' });
+    await expect(socials.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:me@example.org');
+    await expect(socials.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', 'https://wa.me/15555550100');
+    await expect(socials.getByRole('link', { name: 'Twitch' })).toHaveAttribute('href', 'https://twitch.tv/me');
+  });
+
   test('renaming: taken names are refused, and the public link moves', async ({ page, request }) => {
     const other = await newPhoneUser();
     const { tree: taken } = await seedTree(other);
@@ -219,6 +255,10 @@ test.describe('tree editor: analytics', () => {
     await expect(stat('Click rate')).toContainText('75%');
     await expect(page.getByText('Off (hidden)')).toBeVisible();
     await expect(page.getByText('Days are in UTC.')).toBeVisible();
+    // Per-link click rate: the link's clicks in the period per page view.
+    const linkStat = (title: string) => page.getByTestId('link-stat').filter({ hasText: title });
+    await expect(linkStat('Popular')).toContainText('75% click rate');
+    await expect(linkStat('Quiet')).toContainText('0% click rate');
 
     for (const days of ['7 days', '90 days', '30 days']) {
       await page.getByRole('button', { name: days }).click();

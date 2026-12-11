@@ -3,6 +3,7 @@ import { config } from './config';
 import { auth } from './firebase';
 import type {
   Link,
+  LinkCreate,
   LinkUpdate,
   NameAvailability,
   Tree,
@@ -78,22 +79,30 @@ export const api = {
   checkName: (name: string) =>
     call<NameAvailability>(http.get(`/trees/names/${encodeURIComponent(name)}/available`)),
 
-  listLinks: (treeId: string) => call<Link[]>(http.get(`/trees/${treeId}/links`)),
-  createLink: (
-    treeId: string,
-    body: { title: string; url: string; enabled?: boolean; startsAt?: string | null; endsAt?: string | null },
-  ) =>
-    call<Link>(http.post(`/trees/${treeId}/links`, body)),
+  listLinks: (treeId: string) =>
+    call<Link[]>(http.get(`/trees/${treeId}/links`)).then((links) => links.map(withLinkDefaults)),
+  createLink: (treeId: string, body: LinkCreate) =>
+    call<Link>(http.post(`/trees/${treeId}/links`, body)).then(withLinkDefaults),
   updateLink: (treeId: string, linkId: string, body: LinkUpdate) =>
-    call<Link>(http.patch(`/trees/${treeId}/links/${linkId}`, body)),
+    call<Link>(http.patch(`/trees/${treeId}/links/${linkId}`, body)).then(withLinkDefaults),
   deleteLink: (treeId: string, linkId: string) =>
     call<{ id: string }>(http.delete(`/trees/${treeId}/links/${linkId}`)),
   reorderLinks: (treeId: string, ids: string[]) =>
-    call<Link[]>(http.put(`/trees/${treeId}/links/order`, { ids })),
+    call<Link[]>(http.put(`/trees/${treeId}/links/order`, { ids })).then((links) =>
+      links.map(withLinkDefaults),
+    ),
 
   getAnalytics: (treeId: string, days: number) =>
     call<TreeAnalytics>(http.get(`/trees/${treeId}/analytics`, { params: { days } })),
 };
+
+/**
+ * An API from before link types omits `type` and `featured`: read those links as plain,
+ * unfeatured links so the editor still works if the dashboard deploys first.
+ */
+export function withLinkDefaults(link: Link): Link {
+  return { ...link, type: link.type ?? 'link', featured: link.featured ?? false };
+}
 
 export const errorMessage = (err: unknown) =>
   err instanceof Error ? err.message : 'Something went wrong';

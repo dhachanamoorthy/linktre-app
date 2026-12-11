@@ -90,7 +90,10 @@ function treeDocument({ tree, links }: PublicTree, apiUrl: string, siteUrl: stri
       title={`${tree.title} · ${SITE_NAME}`}
       shareTitle={tree.title}
       shareType="profile"
-      description={tree.bio || `${tree.title} on ${SITE_NAME}: ${links.length} links in one place.`}
+      description={
+        tree.bio ||
+        `${tree.title} on ${SITE_NAME}: ${links.filter((l) => (l.type ?? 'link') === 'link').length} links in one place.`
+      }
       canonical={pageUrl}
       robots={tree.hideFromSearch ? 'noindex, nofollow' : 'index, follow'}
       image={tree.avatarUrl}
@@ -110,7 +113,10 @@ function treeDocument({ tree, links }: PublicTree, apiUrl: string, siteUrl: stri
                 description: tree.bio || undefined,
                 image: tree.avatarUrl ?? undefined,
                 url: pageUrl,
-                sameAs: SOCIAL_KEYS.map((k) => tree.socials[k]).filter(Boolean),
+                // Profile URLs only: an email address or phone number is not a profile.
+                sameAs: SOCIAL_KEYS.filter((k) => k !== 'email' && k !== 'whatsapp')
+                  .map((k) => tree.socials[k])
+                  .filter(Boolean),
               },
             }
       }
@@ -120,7 +126,13 @@ function treeDocument({ tree, links }: PublicTree, apiUrl: string, siteUrl: stri
       {/* The API counts the click, then redirects to the real URL. */}
       <PublicPage
         page={tree}
-        links={links.map((l) => ({ id: l.id, title: l.title, href: `${apiUrl}/r/${tree.id}/${l.id}` }))}
+        links={links.map((l) => ({
+          id: l.id,
+          type: l.type,
+          title: l.title,
+          href: `${apiUrl}/r/${tree.id}/${l.id}`,
+          featured: l.featured,
+        }))}
       />
     </Document>
   );

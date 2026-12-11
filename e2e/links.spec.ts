@@ -102,6 +102,82 @@ test.describe('tree editor: links', () => {
     await expect(page.getByLabel('Page preview').getByRole('link')).toHaveCount(2);
   });
 
+  test('section headers, dividers and featured links: editor, preview and public page', async ({ page, request }) => {
+    const user = await newPhoneUser();
+    const { tree, links } = await seedTree(user, { links: ['Shop'] });
+    await loginWithPhone(page, user.phone);
+    await page.goto(`/trees/${tree.id}`);
+
+    // A header needs only a title.
+    await page.getByRole('button', { name: 'Add header' }).click();
+    const form = page.locator('form').filter({ has: page.getByRole('button', { name: 'Add' }) });
+    await expect(form.getByLabel('URL')).toHaveCount(0);
+    await form.getByRole('button', { name: 'Add' }).click();
+    await expect(form.getByLabel('Header text')).toHaveAttribute('aria-invalid', 'true');
+    await form.getByLabel('Header text').fill('My picks');
+    await form.getByRole('button', { name: 'Add' }).click();
+    await expect(linkRow(page, 'My picks')).toContainText('Section header');
+
+    // A divider is added straight away.
+    await page.getByRole('button', { name: 'Add divider' }).click();
+    await expect(page.getByTestId('link-row')).toHaveCount(3);
+    const divider = page.getByTestId('link-row').nth(2);
+    await expect(divider).toContainText('Divider');
+    await expect(divider.getByRole('button', { name: 'Edit link' })).toHaveCount(0);
+    await expect(divider.getByRole('button', { name: 'Featured' })).toHaveCount(0);
+
+    // Edit the header's title: no URL field. (By position: in edit mode the title is inside an input.)
+    const header = page.getByTestId('link-row').nth(1);
+    await expect(header).toContainText('My picks');
+    await expect(header.getByRole('button', { name: 'Featured' })).toHaveCount(0);
+    await header.getByRole('button', { name: 'Edit link' }).click();
+    await expect(header.getByLabel('URL')).toHaveCount(0);
+    await header.getByLabel('Header text').fill('Favourites');
+    await header.getByRole('button', { name: 'Save' }).click();
+    await expect(linkRow(page, 'Favourites')).toBeVisible();
+
+    // Feature the link.
+    const star = linkRow(page, 'Shop').getByRole('button', { name: 'Featured' });
+    await expect(star).toHaveAttribute('aria-pressed', 'false');
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed', 'true');
+    const preview = page.getByLabel('Page preview');
+    await expect(preview.getByText('Favourites', { exact: true })).toBeVisible();
+    await expect(preview.locator('hr')).toHaveCount(1);
+    await expect(preview.getByRole('link', { name: 'Shop' })).toHaveClass(/lp-featured/);
+
+    // Saved: the order is link, header, divider; reload keeps it.
+    await page.reload();
+    await expect(linkRow(page, 'Shop').getByRole('button', { name: 'Featured' })).toHaveAttribute('aria-pressed', 'true');
+    const all = await user.call<{ id: string; type: string; featured: boolean }[]>('GET', `/trees/${tree.id}/links`);
+    expect(all.map((l) => [l.type, l.featured])).toEqual([
+      ['link', true],
+      ['header', false],
+      ['divider', false],
+    ]);
+
+    // Public page: the header is a heading, the divider a rule, only the link is clickable.
+    await page.goto(`${SITE_URL}/${tree.name}`);
+    await expect(page.getByRole('heading', { level: 2, name: 'Favourites' })).toBeVisible();
+    await expect(page.locator('.lp-divider hr')).toHaveCount(1);
+    const buttons = page.getByRole('listitem').getByRole('link');
+    await expect(buttons).toHaveText(['Shop']);
+    await expect(buttons.first()).toHaveClass(/lp-featured/);
+    expect(await buttons.first().evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+    const headerRedirect = await request.get(`${API_URL}/r/${tree.id}/${all[1].id}`, { maxRedirects: 0 });
+    expect(headerRedirect.status()).toBe(404);
+    const linkRedirect = await request.get(`${API_URL}/r/${tree.id}/${links[0].id}`, { maxRedirects: 0 });
+    expect(linkRedirect.status()).toBe(302);
+
+    // Unfeature and delete the divider from the editor.
+    await page.goto(`/trees/${tree.id}`);
+    await linkRow(page, 'Shop').getByRole('button', { name: 'Featured' }).click();
+    await expect(linkRow(page, 'Shop').getByRole('button', { name: 'Featured' })).toHaveAttribute('aria-pressed', 'false');
+    await page.getByTestId('link-row').nth(2).getByRole('button', { name: 'Delete link' }).click();
+    await page.getByRole('dialog', { name: 'Delete this divider?' }).getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByTestId('link-row')).toHaveCount(2);
+  });
+
   test('delete a link after confirming', async ({ page }) => {
     const user = await newPhoneUser();
     const { tree } = await seedTree(user, { links: ['Stay', 'Go'] });

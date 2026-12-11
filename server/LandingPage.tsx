@@ -25,7 +25,7 @@ const FEATURES = [
   },
   {
     title: 'Socials built in',
-    text: 'Icons for Instagram, YouTube, X, TikTok, LinkedIn, GitHub, Facebook and your website.',
+    text: 'Icons for Instagram, YouTube, X, TikTok, Threads, Twitch, Spotify, LinkedIn, GitHub, Facebook, WhatsApp, email and your website.',
   },
 ];
 

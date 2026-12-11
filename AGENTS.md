@@ -80,7 +80,8 @@ Who answers a path: static files first; then the dashboard (`app.html`) for the 
 - `server/handler.tsx`: routing, caching, user pages, 404 and 503. `LandingPage.tsx`, `textFiles.ts` (robots, sitemap, llms.txt), `Document.tsx` (the HTML head), `site.ts` (product facts; keep its limits in step with the API), `site.css`.
 - User pages are cached by Netlify's CDN for 15 s (then served stale for up to 60 s while refreshing); API failures are a 503 and never cached. So a scheduled link can appear or disappear up to about that late; the API filters by schedule, the page never does.
 - "Hide from search engines" (`hideFromSearch`) → `noindex, nofollow` and no structured data. The dashboard itself is always `noindex`.
-- Link buttons point to `API/r/:treeId/:linkId`, which counts the click and redirects. Don't link to the raw URL.
+- Link buttons point to `API/r/:treeId/:linkId`, which counts the click and redirects. Don't link to the raw URL. Section headers and dividers (link `type`) are not links and have no `href`; `type`/`featured` missing from an older API response mean a plain link.
+- Social icons link through `socialHref()`: `email` → `mailto:`, `whatsapp` (`+<digits>`) → `https://wa.me/<digits>`. They stay out of the structured data's `sameAs`.
 - `PublicPage` is also the dashboard's phone preview: no MUI, hooks or browser APIs in it.
 - Put JSON in a `<script>` only through `scriptJson()`, which escapes `<`.
 - Marketing copy says "completely free" and "no credit card"; don't promise "no ads" (ads on public pages are planned).
@@ -111,7 +112,7 @@ Writing tests:
 - Sign in through the real UI with `loginWithPhone(page, user.phone)`; codes come from the emulator's `verificationCodes` endpoint.
 - Google sign-in uses the emulator's popup: wait for `networkidle`, then press Enter in `#email-input` (clicking its Sign in button does nothing under Playwright).
 - Match link rows with `linkRow(page, title)`, not `hasText` (titles also appear inside URLs such as `a.example.com`). Drag with `keyboardMove()`, which pauses between keys for dnd-kit.
-- Hooks for tests: `data-testid="link-row"` and `"tree-card"`, `aria-label="Page preview"`, `Reorder <title>` drag handles. Keep them when changing components.
+- Hooks for tests: `data-testid="link-row"`, `"tree-card"` and `"link-stat"`, `aria-label="Page preview"`, `Reorder <title>` drag handles. Keep them when changing components.
 - Test titles must be the same in every worker process, so don't put random values in them.
 - Playwright can't intercept the target of a server redirect; to test `/r/...` clicks, `route.fetch({ maxRedirects: 0 })` and then fulfil.
 

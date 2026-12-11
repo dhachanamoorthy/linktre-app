@@ -50,6 +50,31 @@ describe('public page', () => {
     expect(html).toContain(`${API}/public/trees/ada/view`);
   });
 
+  it('renders headers and dividers without links, and marks featured links', async () => {
+    apiReturns({
+      tree: { ...tree, socials: { ...tree.socials, email: 'ada@test.dev', whatsapp: '+15555550100' } },
+      links: [
+        { id: 'h1', type: 'header', title: 'My shop', url: '', featured: false },
+        { id: 'l1', type: 'link', title: 'Blog', url: 'https://blog.test', featured: true },
+        { id: 'd1', type: 'divider', title: '', url: '', featured: false },
+        { id: 'l2', title: 'Old API link', url: 'https://old.test' }, // no type/featured: a plain link
+      ],
+    });
+    const html = await (await get('/ada')).text();
+    expect(html).toContain('<li class="lp-header"><h2>My shop</h2></li>');
+    expect(html).toContain('class="lp-divider"');
+    expect(html).not.toContain(`${API}/r/t1/h1`);
+    expect(html).not.toContain(`${API}/r/t1/d1`);
+    expect(html).toMatch(new RegExp(`href="${API}/r/t1/l1"[^>]*class="lp-featured"`));
+    expect(html).toContain(`<a href="${API}/r/t1/l2" rel="noopener noreferrer" style=`); // plain, not featured
+    expect(html).toContain('href="mailto:ada@test.dev"');
+    expect(html).toContain('href="https://wa.me/15555550100"');
+    // Contacts are not profiles: kept out of the structured data's sameAs.
+    expect(html).toContain('"sameAs":["https://github.com/ada"]');
+    // The description counts buttons only.
+    expect(html).toContain('2 links in one place');
+  });
+
   it('is cached briefly by the CDN and not by browsers', async () => {
     apiReturns({ tree, links });
     const { headers } = await get('/ada');
