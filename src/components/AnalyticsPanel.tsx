@@ -8,15 +8,28 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
-} from '@mui/material';
-import { LineChart } from '@mui/x-charts/LineChart';
-import { useState } from 'react';
-import { type BreakdownKind, breakdownLabel, share } from '../lib/analytics';
-import { errorMessage } from '../lib/api';
-import { useAnalytics } from '../lib/queries';
-import type { BreakdownEntry } from '../lib/types';
+} from "@mui/material";
+import { LineChart } from "@mui/x-charts/LineChart";
+import { useState } from "react";
+import {
+  type BreakdownKind,
+  breakdownLabel,
+  hasKnownCountry,
+  share,
+} from "../lib/analytics";
+import { errorMessage } from "../lib/api";
+import { useAnalytics } from "../lib/queries";
+import type { BreakdownEntry } from "../lib/types";
 
-function StatCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function StatCard({
+  label,
+  value,
+  hint,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+}) {
   return (
     <Card sx={{ p: 2 }}>
       <Typography variant="body2" color="text.secondary">
@@ -33,13 +46,21 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint?:
 }
 
 const BREAKDOWNS: { kind: BreakdownKind; title: string }[] = [
-  { kind: 'referrers', title: 'Top referrers' },
-  { kind: 'devices', title: 'Devices' },
-  { kind: 'countries', title: 'Countries' },
+  { kind: "referrers", title: "Top referrers" },
+  { kind: "devices", title: "Devices" },
+  { kind: "countries", title: "Countries" },
 ];
 
 /** One breakdown list: label, views and a bar showing the share. */
-function Breakdown({ kind, title, entries }: { kind: BreakdownKind; title: string; entries: BreakdownEntry[] }) {
+function Breakdown({
+  kind,
+  title,
+  entries,
+}: {
+  kind: BreakdownKind;
+  title: string;
+  entries: BreakdownEntry[];
+}) {
   const total = entries.reduce((sum, e) => sum + e.count, 0);
   return (
     <Box component="section" aria-label={title} sx={{ minWidth: 0 }}>
@@ -54,15 +75,32 @@ function Breakdown({ kind, title, entries }: { kind: BreakdownKind; title: strin
         <Stack spacing={1}>
           {entries.map((e) => (
             <div key={e.key} data-testid="breakdown-row">
-              <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', mb: 0.25 }}>
-                <Typography variant="body2" noWrap sx={{ minWidth: 0 }} title={e.key}>
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{ justifyContent: "space-between", mb: 0.25 }}
+              >
+                <Typography
+                  variant="body2"
+                  noWrap
+                  sx={{ minWidth: 0 }}
+                  title={e.key}
+                >
                   {breakdownLabel(kind, e.key)}
                 </Typography>
-                <Typography variant="body2" sx={{ flexShrink: 0 }} title={`${share(e.count, total)} of views`}>
+                <Typography
+                  variant="body2"
+                  sx={{ flexShrink: 0 }}
+                  title={`${share(e.count, total)} of views`}
+                >
                   {e.count.toLocaleString()}
                 </Typography>
               </Stack>
-              <LinearProgress variant="determinate" value={(e.count / total) * 100} sx={{ height: 4, borderRadius: 2 }} />
+              <LinearProgress
+                variant="determinate"
+                value={(e.count / total) * 100}
+                sx={{ height: 4, borderRadius: 2 }}
+              />
             </div>
           ))}
         </Stack>
@@ -73,10 +111,16 @@ function Breakdown({ kind, title, entries }: { kind: BreakdownKind; title: strin
 
 /** Clicks per view as a whole percent, or '–' when there were no views (or the API sent no count). */
 const rate = (clicks: number | undefined, views: number) =>
-  clicks === undefined || views === 0 ? '–' : `${Math.round((clicks / views) * 100)}%`;
+  clicks === undefined || views === 0
+    ? "–"
+    : `${Math.round((clicks / views) * 100)}%`;
 
 const shortDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 export function AnalyticsPanel({ treeId }: { treeId: string }) {
   const [days, setDays] = useState(30);
@@ -84,12 +128,18 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
 
   if (error) return <Alert severity="error">{errorMessage(error)}</Alert>;
 
-  const ctr = data ? rate(data.period.clicks, data.period.views) : '–';
+  const ctr = data ? rate(data.period.clicks, data.period.views) : "–";
   const maxClicks = Math.max(1, ...(data?.links.map((l) => l.clicks) ?? [0]));
 
   return (
     <Stack spacing={2}>
-      <ToggleButtonGroup exclusive size="small" value={days} onChange={(_e, v: number | null) => v && setDays(v)} sx={{ alignSelf: 'flex-start' }}>
+      <ToggleButtonGroup
+        exclusive
+        size="small"
+        value={days}
+        onChange={(_e, v: number | null) => v && setDays(v)}
+        sx={{ alignSelf: "flex-start" }}
+      >
         <ToggleButton value={7}>7 days</ToggleButton>
         <ToggleButton value={30}>30 days</ToggleButton>
         <ToggleButton value={90}>90 days</ToggleButton>
@@ -99,14 +149,28 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
         <Skeleton variant="rounded" height={360} />
       ) : (
         <>
-          <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' } }}>
-            <StatCard label="Views" value={data.period.views.toLocaleString()} hint={`${data.totals.views.toLocaleString()} all time`} />
+          <Box
+            sx={{
+              display: "grid",
+              gap: 1.5,
+              gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, 1fr)" },
+            }}
+          >
+            <StatCard
+              label="Views"
+              value={data.period.views.toLocaleString()}
+              hint={`${data.totals.views.toLocaleString()} all time`}
+            />
             <StatCard
               label="Unique visitors"
-              value={data.period.visitors?.toLocaleString() ?? '–'}
+              value={data.period.visitors?.toLocaleString() ?? "–"}
               hint="Counted once a day"
             />
-            <StatCard label="Clicks" value={data.period.clicks.toLocaleString()} hint={`${data.totals.clicks.toLocaleString()} all time`} />
+            <StatCard
+              label="Clicks"
+              value={data.period.clicks.toLocaleString()}
+              hint={`${data.totals.clicks.toLocaleString()} all time`}
+            />
             <StatCard label="Click rate" value={ctr} hint="Clicks per view" />
           </Box>
 
@@ -116,14 +180,34 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
             </Typography>
             <LineChart
               height={260}
-              xAxis={[{ scaleType: 'point', data: data.daily.map((d) => shortDate(d.date)) }]}
+              xAxis={[
+                {
+                  scaleType: "point",
+                  data: data.daily.map((d) => shortDate(d.date)),
+                },
+              ]}
               series={[
-                { data: data.daily.map((d) => d.views), label: 'Views', showMark: false, area: true },
+                {
+                  data: data.daily.map((d) => d.views),
+                  label: "Views",
+                  showMark: false,
+                  area: true,
+                },
                 // Older APIs send no visitors.
                 ...(data.period.visitors === undefined
                   ? []
-                  : [{ data: data.daily.map((d) => d.visitors ?? 0), label: 'Visitors', showMark: false }]),
-                { data: data.daily.map((d) => d.clicks), label: 'Clicks', showMark: false },
+                  : [
+                      {
+                        data: data.daily.map((d) => d.visitors ?? 0),
+                        label: "Visitors",
+                        showMark: false,
+                      },
+                    ]),
+                {
+                  data: data.daily.map((d) => d.clicks),
+                  label: "Clicks",
+                  showMark: false,
+                },
               ]}
               margin={{ left: 0, right: 10 }}
             />
@@ -137,19 +221,44 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 Where visitors come from
               </Typography>
-              <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1.5 }}>
-                Views in the last {days} days. Bots and repeat views within 30 minutes are not counted.
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                component="p"
+                sx={{ mb: 1.5 }}
+              >
+                Views in the last {days} days. Bots and repeat views within 30
+                minutes are not counted.
               </Typography>
-              <Box sx={{ display: 'grid', gap: 2.5, gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
-                {BREAKDOWNS.map(({ kind, title }) => (
-                  <Breakdown key={kind} kind={kind} title={title} entries={data.breakdowns?.[kind] ?? []} />
+              <Box
+                sx={{
+                  display: "grid",
+                  gap: 2.5,
+                  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                }}
+              >
+                {/* Countries only once some are known (needs a country header in front of the API). */}
+                {BREAKDOWNS.filter(
+                  ({ kind }) =>
+                    kind !== "countries" ||
+                    hasKnownCountry(data.breakdowns?.countries),
+                ).map(({ kind, title }) => (
+                  <Breakdown
+                    key={kind}
+                    kind={kind}
+                    title={title}
+                    entries={data.breakdowns?.[kind] ?? []}
+                  />
                 ))}
               </Box>
             </Card>
           )}
 
           <Card sx={{ p: 2 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: data.links.length ? 0 : 1.5 }}>
+            <Typography
+              variant="subtitle1"
+              sx={{ fontWeight: 600, mb: data.links.length ? 0 : 1.5 }}
+            >
               Clicks per link
             </Typography>
             {data.links.length === 0 ? (
@@ -157,20 +266,32 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
             ) : (
               <Stack spacing={1.5}>
                 <Typography variant="caption" color="text.secondary">
-                  Bars show all-time clicks. Click rate is the link's clicks per page view in the last {days} days.
+                  Bars show all-time clicks. Click rate is the link's clicks per
+                  page view in the last {days} days.
                 </Typography>
                 {data.links.map((l) => (
                   <div key={l.id} data-testid="link-stat">
-                    <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      sx={{ justifyContent: "space-between", mb: 0.5 }}
+                    >
                       <Typography
                         variant="body2"
                         noWrap
-                        sx={{ minWidth: 0, color: l.enabled ? 'text.primary' : 'text.disabled' }}
+                        sx={{
+                          minWidth: 0,
+                          color: l.enabled ? "text.primary" : "text.disabled",
+                        }}
                       >
                         {l.title}
-                        {!l.enabled && ' (hidden)'}
+                        {!l.enabled && " (hidden)"}
                       </Typography>
-                      <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0 }}>
+                      <Stack
+                        direction="row"
+                        spacing={1.5}
+                        sx={{ flexShrink: 0 }}
+                      >
                         <Typography
                           variant="body2"
                           color="text.secondary"
@@ -183,7 +304,11 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
                         </Typography>
                       </Stack>
                     </Stack>
-                    <LinearProgress variant="determinate" value={(l.clicks / maxClicks) * 100} sx={{ height: 6, borderRadius: 3 }} />
+                    <LinearProgress
+                      variant="determinate"
+                      value={(l.clicks / maxClicks) * 100}
+                      sx={{ height: 6, borderRadius: 3 }}
+                    />
                   </div>
                 ))}
               </Stack>

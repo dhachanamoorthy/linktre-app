@@ -73,7 +73,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 | `server/handler.test.ts`, `server/routes.test.ts` | public page rendering/caching; route lists agree |
 | `e2e/*.spec.ts` (Playwright) | auth, trees, links, appearance, profile, public page, mobile; helpers in `e2e/helpers.ts` |
 
-Test hooks to keep: `data-testid="link-row"`, `"tree-card"`, `"link-stat"` (analytics rows), `"breakdown-row"` (inside the `region`s named `Top referrers`, `Devices`, `Countries`), `aria-label="Page preview"`, `Reorder <title>` handles (`Reorder divider` for dividers), the `Featured` toggle (`aria-pressed`).
+Test hooks to keep: `data-testid="link-row"`, `"tree-card"`, `"link-stat"` (analytics rows), `"breakdown-row"` (inside the `region`s named `Top referrers`, `Devices`, `Countries`; Countries is only rendered once a real country code appears), `aria-label="Page preview"`, `Reorder <title>` handles (`Reorder divider` for dividers), the `Featured` toggle (`aria-pressed`).
 
 ## Keeping this map true
 
