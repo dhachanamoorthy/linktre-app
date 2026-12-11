@@ -31,6 +31,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 - `src/lib/api.ts`: one function per endpoint, `ApiError`, `errorMessage()`.
 - `src/lib/queries.ts`: `queryKeys`, query hooks (`useMe`, `useTrees`, `useTree`, `useLinks`, `useAnalytics`), mutations (`useUpdateMe`, `useCreateTree`, `useUpdateTree`, `useDeleteTree`, `useLinkMutations`; link edits are optimistic).
 - `src/lib/types.ts`: mirrors the API types. `src/lib/schedule.ts`: `isLive` (same rule as the API, used by `PhonePreview` and the link rows), status chip logic (no "Live until" for a switched-off link), `datetime-local` ⇄ UTC conversion, `scheduleEdit` (the dialog sends only edited fields, so untouched seconds survive), `useNow()`. `src/lib/validation.ts`, `socials.ts`: client-side copies of the API's rules; `socials.ts` also builds the public page's social `href`s (`socialHref`).
+- `src/lib/analytics.ts`: labels for the analytics breakdown keys (`direct`, `other`, `unknown`, device types, country names via `Intl.DisplayNames`), used by `AnalyticsPanel` (stat cards incl. unique visitors, activity chart, "Where visitors come from" breakdowns, clicks per link).
 - `src/lib/config.ts`: the only reader of `VITE_*` env vars.
 
 ## Public pages (`server/`)
@@ -61,17 +62,18 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 | Change SEO, share cards, structured data | `server/Document.tsx`, `server/handler.tsx` |
 | Change landing copy, limits, FAQ | `server/site.ts`, `server/LandingPage.tsx` |
 | Upload an image | `lib/firebase.ts` `uploadImage()`, `components/ImageUploadButton.tsx` |
+| Change analytics in the dashboard or what the page's view counter sends | `components/AnalyticsPanel.tsx`, `lib/analytics.ts`, `lib/types.ts` `TreeAnalytics`; the counter script is in `server/handler.tsx` `treeDocument`; parsing and de-duplication are in `../linktre/src/module/analytics/visit.ts` |
 | Change what a link button does on the public page | link `href` is `API/r/:treeId/:linkId` (counts the click); never the raw URL |
 
 ## Tests
 
 | Test | Covers |
 |---|---|
-| `src/lib/*.test.ts`, `src/theme/presets.test.ts` | validation, socials, schedule, theme resolution |
+| `src/lib/*.test.ts`, `src/theme/presets.test.ts` | validation, socials, schedule, analytics labels, theme resolution |
 | `server/handler.test.ts`, `server/routes.test.ts` | public page rendering/caching; route lists agree |
 | `e2e/*.spec.ts` (Playwright) | auth, trees, links, appearance, profile, public page, mobile; helpers in `e2e/helpers.ts` |
 
-Test hooks to keep: `data-testid="link-row"`, `"tree-card"`, `"link-stat"` (analytics rows), `aria-label="Page preview"`, `Reorder <title>` handles (`Reorder divider` for dividers), the `Featured` toggle (`aria-pressed`).
+Test hooks to keep: `data-testid="link-row"`, `"tree-card"`, `"link-stat"` (analytics rows), `"breakdown-row"` (inside the `region`s named `Top referrers`, `Devices`, `Countries`), `aria-label="Page preview"`, `Reorder <title>` handles (`Reorder divider` for dividers), the `Featured` toggle (`aria-pressed`).
 
 ## Keeping this map true
 

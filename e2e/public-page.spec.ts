@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { API_URL, newPhoneUser, seedTree, SITE_URL } from './helpers';
+import type { TreeAnalytics } from '../src/lib/types';
+import { API_URL, newPhoneUser, seedTree, SITE_URL, visitorUa } from './helpers';
 
 /** The public pages (server/). Runs on desktop and on a phone viewport. */
 
@@ -98,10 +99,32 @@ test.describe('public page', () => {
     await page.waitForTimeout(1000);
     expect((await readCounts(user, tree.id)).views).toBe(1);
 
-    const other = await browser.newContext();
+    // A new session in the same browser (same IP and user agent): the API's own de-duplication.
+    const again = await browser.newContext({ userAgent: await page.evaluate(() => navigator.userAgent) });
+    const againPage = await again.newPage();
+    const sent = againPage.waitForResponse((r) => r.url().endsWith('/view') && r.request().method() === 'POST');
+    await againPage.goto(`${SITE_URL}/${tree.name}`);
+    expect((await sent).status()).toBe(202);
+    expect((await readCounts(user, tree.id)).views).toBe(1);
+    await again.close();
+
+    // Another visitor is counted.
+    const other = await browser.newContext({ userAgent: visitorUa('other-visitor') });
     await (await other.newPage()).goto(`${SITE_URL}/${tree.name}`);
     await expect.poll(async () => (await readCounts(user, tree.id)).views).toBe(2);
     await other.close();
+  });
+
+  test('the page sends its referrer, which shows in the analytics', async ({ page }) => {
+    const user = await newPhoneUser();
+    const { tree } = await seedTree(user, { links: ['A'] });
+    const sent = page.waitForRequest((r) => r.url().endsWith('/view') && r.method() === 'POST');
+    await page.goto(`${SITE_URL}/${tree.name}`, { referer: 'https://www.youtube.com/watch?v=1' });
+    // Browsers may trim a cross-site referrer to its origin; the API keeps only the host anyway.
+    expect((await sent).postData()).toMatch(/^referrer=https%3A%2F%2Fwww\.youtube\.com%2F/);
+    const referrers = async () =>
+      (await user.call<TreeAnalytics>('GET', `/trees/${tree.id}/analytics?days=1`)).breakdowns?.referrers;
+    await expect.poll(referrers).toEqual([{ key: 'youtube.com', count: 1 }]);
   });
 
   test('upper-case names work', async ({ page }) => {

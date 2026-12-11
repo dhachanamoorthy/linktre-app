@@ -96,11 +96,23 @@ export type NameAvailability =
   | { name: string; available: true }
   | { name: string; available: false; reason: 'invalid' | 'reserved' | 'taken' };
 
+/** One row of an analytics breakdown: a referrer host, device type or country code, with its views. */
+export interface BreakdownEntry {
+  key: string;
+  count: number;
+}
+
 export interface TreeAnalytics {
   range: { from: string; to: string; days: number };
   totals: { views: number; clicks: number };
-  period: { views: number; clicks: number };
-  daily: { date: string; views: number; clicks: number }[];
+  /** `visitors`: daily unique visitors added up over the range (older APIs: missing). */
+  period: { views: number; visitors?: number; clicks: number };
+  daily: { date: string; views: number; visitors?: number; clicks: number }[];
+  /**
+   * Views by referrer host (`direct`, `other`), device (`mobile`, `tablet`, `desktop`) and country
+   * (ISO code, `unknown`, `other`), biggest first (older APIs: missing).
+   */
+  breakdowns?: { referrers: BreakdownEntry[]; devices: BreakdownEntry[]; countries: BreakdownEntry[] };
   /** Type 'link' only. `clicks` is all-time; `periodClicks` is the range (older APIs: missing). */
   links: { id: string; title: string; enabled: boolean; clicks: number; periodClicks?: number }[];
 }

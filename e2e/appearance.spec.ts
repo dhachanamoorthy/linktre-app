@@ -1,5 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
-import { API_URL, STORAGE_HOST, loginWithPhone, newPhoneUser, PNG_1PX, seedTree, SITE_URL, uniqueName } from './helpers';
+import {
+  API_URL,
+  STORAGE_HOST,
+  loginWithPhone,
+  newPhoneUser,
+  PNG_1PX,
+  seedTree,
+  SITE_URL,
+  uniqueName,
+  visitorUa,
+} from './helpers';
 
 /** The scrolling inner box of the phone preview, which carries the theme styles. */
 const previewScreen = (page: Page) => page.getByLabel('Page preview').locator('> div').first();
@@ -240,9 +250,24 @@ test.describe('tree editor: analytics', () => {
     const { tree, links } = await seedTree(user, { links: ['Popular', 'Quiet', 'Off'] });
     await user.call('PATCH', `/trees/${tree.id}/links/${links[2].id}`, { enabled: false });
 
-    for (let i = 0; i < 4; i++) await request.post(`${API_URL}/public/trees/${tree.name}/view`);
-    for (let i = 0; i < 3; i++) {
-      const res = await request.get(`${API_URL}/r/${tree.id}/${links[0].id}`, { maxRedirects: 0 });
+    // Four visitors (the API counts one view per visitor per 30 minutes), as the public page sends them.
+    const referrers = ['https://www.instagram.com/', 'https://l.instagram.com/?u=x', 'https://t.co/abc', ''];
+    for (const [i, referrer] of referrers.entries()) {
+      const res = await request.post(`${API_URL}/public/trees/${tree.name}/view`, {
+        headers: { 'User-Agent': visitorUa(i) },
+        form: { referrer },
+      });
+      expect(res.status()).toBe(202);
+    }
+    // Not counted: a repeat by the first visitor, a link-preview bot.
+    await request.post(`${API_URL}/public/trees/${tree.name}/view`, { headers: { 'User-Agent': visitorUa(0) } });
+    await request.post(`${API_URL}/public/trees/${tree.name}/view`, { headers: { 'User-Agent': 'Twitterbot/1.0' } });
+    // Three visitors click, the first twice (counted once).
+    for (const i of [0, 0, 1, 2]) {
+      const res = await request.get(`${API_URL}/r/${tree.id}/${links[0].id}`, {
+        maxRedirects: 0,
+        headers: { 'User-Agent': visitorUa(i) },
+      });
       expect(res.status()).toBe(302);
     }
 
@@ -253,6 +278,18 @@ test.describe('tree editor: analytics', () => {
     await expect(stat('Views')).toContainText('4 all time');
     await expect(stat('Clicks')).toContainText('3 all time');
     await expect(stat('Click rate')).toContainText('75%');
+    await expect(stat('Unique visitors')).toContainText('4');
+    // Breakdowns of the four counted views.
+    const rows = (title: string) => page.getByRole('region', { name: title }).getByTestId('breakdown-row');
+    await expect(rows('Top referrers')).toHaveText([
+      // Ties are sorted by key, so 'direct' comes first.
+      /^Direct or unknown\s*1$/,
+      /^instagram\.com\s*1$/,
+      /^l\.instagram\.com\s*1$/,
+      /^t\.co\s*1$/,
+    ]);
+    await expect(rows('Devices')).toHaveText([/^Desktop\s*4$/]);
+    await expect(rows('Countries')).toHaveText([/^Unknown\s*4$/]);
     await expect(page.getByText('Off (hidden)')).toBeVisible();
     await expect(page.getByText('Days are in UTC.')).toBeVisible();
     // Per-link click rate: the link's clicks in the period per page view.
@@ -281,5 +318,6 @@ test.describe('tree editor: analytics', () => {
     await expect(page.getByText('Click rate')).toBeVisible();
     await expect(page.getByText('–')).toBeVisible();
     await expect(page.getByText('No links yet.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Top referrers' })).toContainText('No data yet.');
   });
 });

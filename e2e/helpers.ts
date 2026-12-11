@@ -16,6 +16,14 @@ const rand = () => Math.random().toString(36).slice(2, 7);
 /** A tree name no other test or run uses. */
 export const uniqueName = (prefix = 't') => `${prefix}-${Date.now().toString(36)}${rand()}`.slice(0, 30);
 
+/**
+ * A desktop browser user agent. The API de-duplicates views and clicks per visitor (IP + user agent)
+ * for 30 minutes and ignores bots, and every test runs from one IP: send `{ 'User-Agent': visitorUa(n) }`
+ * with a different `n` to count as a different visitor.
+ */
+export const visitorUa = (n: number | string) =>
+  `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.${n} Safari/537.36`;
+
 /** A fresh E.164 number in the 555 range. */
 export const randomPhone = () => `+1555${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
 
