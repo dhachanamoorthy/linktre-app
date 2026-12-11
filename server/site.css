@@ -33,7 +33,7 @@ ol {
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
 }
 .white:hover {
-  background: #ede9fe;
+  background: #e4e4e7;
 }
 .ghost {
   border: 1px solid rgb(255 255 255 / 0.3);
@@ -42,13 +42,13 @@ ol {
 .ghost:hover {
   background: rgb(255 255 255 / 0.1);
 }
-.violet {
+.black {
   margin-top: 8px;
-  background: #7c3aed;
+  background: #18181b;
   color: #fff;
 }
-.violet:hover {
-  background: #6d28d9;
+.black:hover {
+  background: #3f3f46;
 }
 
 .message {

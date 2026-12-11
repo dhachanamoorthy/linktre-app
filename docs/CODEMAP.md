@@ -20,7 +20,7 @@ Two programs share one repo and one deploy:
 | `/trees/:treeId` | `src/pages/TreeEditorPage.tsx` | tabs: `LinksPanel` (dnd-kit reorder), `AppearancePanel`, `AnalyticsPanel`; `PhonePreview` on the side; `ShareDialog` (QR) |
 | `/profile` | `src/pages/ProfilePage.tsx` | `useMe`, `useUpdateMe`, `ImageUploadButton` |
 
-Routing: `src/App.tsx` (login, editor and profile are lazy). Guard: `src/auth/RequireAuth.tsx`; session: `src/auth/AuthProvider.tsx` (Firebase `onAuthStateChanged` then `POST /me/sync`). Layout: `src/components/AppLayout.tsx`. Providers: `src/main.tsx`. MUI theme: `src/theme.ts`.
+Routing: `src/App.tsx` (login, editor and profile are lazy). Guard: `src/auth/RequireAuth.tsx`; session: `src/auth/AuthProvider.tsx` (Firebase `onAuthStateChanged` then `POST /me/sync`). Layout: `src/components/AppLayout.tsx`. Providers: `src/main.tsx`. MUI theme: `src/theme.ts`, built from the design config in `src/design/options.ts` (`SHIPPED` in production; `globalStyles.ts` adds the motion CSS). Under `npm run dev`, Alt+D opens the design lab (`src/design/DesignLab.tsx`) to try other fonts, colours and motion. Logo: `src/components/LogoMark.tsx`; source artwork in `docs/brand/`, from which `public/favicon.*`, `logo192/512.png` and `og.png` are made.
 
 ## Data flow
 

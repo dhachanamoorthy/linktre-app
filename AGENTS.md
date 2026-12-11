@@ -49,7 +49,8 @@ Deployed on Netlify (`netlify.toml`). The API's `CORS_ORIGINS` must include this
 src/
   main.tsx              providers: MUI theme, notistack, QueryClient, router, AuthProvider
   App.tsx               routes; editor, profile and login are lazy-loaded
-  theme.ts              MUI theme (light/dark via colorSchemes)
+  theme.ts              MUI theme (light/dark via colorSchemes), built from design/options.ts
+  design/               design config (SHIPPED), motion CSS, dev-only design lab (Alt+D)
   auth/                 AuthProvider (onAuthStateChanged + POST /me/sync), RequireAuth
   lib/
     api.ts              axios client: token per request, one retry on 401, unwraps the envelope, throws ApiError

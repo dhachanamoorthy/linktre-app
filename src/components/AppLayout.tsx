@@ -1,4 +1,3 @@
-import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
@@ -24,6 +23,7 @@ import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-rout
 import { useAuth } from '../auth/AuthProvider';
 import { useDesign } from '../design/context';
 import { useMe } from '../lib/queries';
+import { LogoMark } from './LogoMark';
 
 export function AppLayout() {
   const { signOut } = useAuth();
@@ -54,7 +54,7 @@ export function AppLayout() {
               to="/trees"
               sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'inherit', textDecoration: 'none' }}
             >
-              <AccountTreeRoundedIcon color="primary" />
+              <LogoMark sx={{ fontSize: 26, color: 'text.primary' }} />
               <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
                 Linkpost
               </Typography>

@@ -144,7 +144,7 @@ const notFoundDocument = () => (
       <p className="code">404</p>
       <h1>This page doesn’t exist… yet</h1>
       <p>The name might be free. Grab it for your own page of links.</p>
-      <a className="button violet" href="/login">
+      <a className="button black" href="/login">
         Create your Linkpost
       </a>
     </main>
@@ -156,7 +156,7 @@ const errorDocument = () => (
     <main className="message">
       <h1>Something went wrong</h1>
       <p>We couldn’t load this page. Please try again.</p>
-      <a className="button violet" href="">
+      <a className="button black" href="">
         Try again
       </a>
     </main>
