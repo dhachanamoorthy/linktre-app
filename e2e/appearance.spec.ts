@@ -289,7 +289,8 @@ test.describe('tree editor: analytics', () => {
       /^t\.co\s*1$/,
     ]);
     await expect(rows('Devices')).toHaveText([/^Desktop\s*4$/]);
-    await expect(rows('Countries')).toHaveText([/^Unknown\s*4$/]);
+    // No country header in front of the test API, so every view is 'unknown' and the list is hidden.
+    await expect(page.getByRole('region', { name: 'Countries' })).toHaveCount(0);
     await expect(page.getByText('Off (hidden)')).toBeVisible();
     await expect(page.getByText('Days are in UTC.')).toBeVisible();
     // Per-link click rate: the link's clicks in the period per page view.

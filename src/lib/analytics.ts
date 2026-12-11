@@ -23,5 +23,13 @@ export function breakdownLabel(kind: BreakdownKind, key: string): string {
   }
 }
 
+/**
+ * Whether a countries breakdown names at least one real country. The API only knows countries
+ * when ANALYTICS_COUNTRY_HEADER is set behind a CDN or load balancer; until then every view is
+ * `unknown`, and the dashboard hides the list rather than show a single "Unknown" row.
+ */
+export const hasKnownCountry = (entries: { key: string }[] | undefined) =>
+  (entries ?? []).some((e) => /^[A-Z]{2}$/.test(e.key));
+
 /** Whole-percent share, or '' when there is no total. */
 export const share = (count: number, total: number) => (total > 0 ? `${Math.round((count / total) * 100)}%` : '');
