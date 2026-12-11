@@ -84,6 +84,21 @@ describe('public page', () => {
     expect(headers.get('netlify-cdn-cache-control')).toContain('s-maxage=15');
   });
 
+  it('sends security headers, without blocking people from framing their own page', async () => {
+    apiReturns({ tree, links });
+    for (const res of [await get('/ada'), await get('/')]) {
+      const { headers } = res;
+      expect(headers.get('x-content-type-options')).toBe('nosniff');
+      expect(headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+      expect(headers.get('permissions-policy')).toContain('camera=()');
+      const csp = headers.get('content-security-policy') ?? '';
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("frame-src 'none'");
+      expect(csp).not.toContain('frame-ancestors');
+      expect(headers.get('x-frame-options')).toBeNull();
+    }
+  });
+
   it('escapes user text everywhere, including the structured data', async () => {
     const evil = '</script><script>alert(1)</script>';
     apiReturns({ tree: { ...tree, title: evil, bio: evil }, links: [{ ...links[0], title: evil }] });

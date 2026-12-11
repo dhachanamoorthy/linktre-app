@@ -12,6 +12,16 @@ const routes = [...DASHBOARD_ROUTES].sort();
 describe('dashboard routes agree', () => {
   it('in App.tsx', () => expect(unique(read('src/App.tsx'), /path="\/(\w+)/g)).toEqual(routes));
   it('in netlify.toml', () => expect(unique(read('netlify.toml'), /from = "\/(\w+)\/\*"/g)).toEqual(routes));
+  it('in netlify.toml security headers (dashboard must not be framed)', () => {
+    const toml = read('netlify.toml');
+    expect(unique(toml, /for = "\/(\w+)\/\*"/g).filter((r) => r !== 'assets')).toEqual(routes);
+    const blocks = toml.split('[[headers]]').slice(1);
+    for (const path of ['/app.html', ...routes.map((r) => `/${r}/*`)]) {
+      const block = blocks.find((b) => b.includes(`for = "${path}"`)) ?? '';
+      expect(block, path).toContain("frame-ancestors 'none'");
+      expect(block, path).toContain('X-Frame-Options = "DENY"');
+    }
+  });
   it('in the Netlify function', () => {
     const src = read('netlify/functions/public.mjs');
     expect(unique(src, /'\/(\w+)'/g)).toEqual(routes);
