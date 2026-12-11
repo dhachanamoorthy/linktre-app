@@ -111,6 +111,47 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+.lp-embed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lp-embed-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  aspect-ratio: 16 / 9;
+}
+.lp-embed-frame[style*='height'] {
+  aspect-ratio: auto;
+}
+.lp-embed-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  border: 1px dashed currentColor;
+  font-size: 13px;
+}
+.lp-links .lp-embed a.lp-embed-link {
+  align-self: center;
+  max-width: 100%;
+  padding: 2px 0;
+  overflow: visible;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: center;
+  text-decoration: underline;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+.lp-links .lp-embed a.lp-embed-link:hover {
+  transform: none;
+  box-shadow: none;
+}
 .lp-divider hr {
   width: 60%;
   margin: 4px auto;

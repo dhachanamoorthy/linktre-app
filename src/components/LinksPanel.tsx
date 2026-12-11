@@ -21,6 +21,7 @@ import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
 import HorizontalRuleRoundedIcon from '@mui/icons-material/HorizontalRuleRounded';
+import SmartDisplayRoundedIcon from '@mui/icons-material/SmartDisplayRounded';
 import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import TitleRoundedIcon from '@mui/icons-material/TitleRounded';
@@ -44,6 +45,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useState } from 'react';
+import { EMBED_HINT, EMBED_PROVIDER_LABELS, embedHeight, parseEmbed } from '../lib/embed';
 import { useLinkMutations } from '../lib/queries';
 import { formatWhen, isLive, type Schedule, scheduleEdit, scheduleStatus, toLocalInput, useNow } from '../lib/schedule';
 import type { Link, LinkType } from '../lib/types';
@@ -53,10 +55,39 @@ import { ConfirmDialog } from './ConfirmDialog';
 /** How a row is named in labels and dialogs; dividers have no title. */
 const rowName = (link: Link) => (link.type === 'divider' ? 'divider' : link.title);
 
-/** Title + URL fields, shared by "add" and "edit". Headers (`withUrl` false) have a title only. */
+/** Player preview in the "add embed" form, from the client-side parse (the API builds the saved URLs). */
+function EmbedPreview({ url }: { url: string }) {
+  const embed = parseEmbed(url);
+  if (!embed) return null;
+  const height = embedHeight(embed.provider, embed.embedUrl);
+  return (
+    <Box>
+      <Typography variant="caption" color="text.secondary">
+        Preview ({EMBED_PROVIDER_LABELS[embed.provider]})
+      </Typography>
+      <Box
+        component="iframe"
+        data-testid="embed-preview"
+        src={embed.embedUrl}
+        title="Embed preview"
+        loading="lazy"
+        sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
+        allow="encrypted-media; fullscreen; picture-in-picture"
+        referrerPolicy="strict-origin-when-cross-origin"
+        sx={{ display: 'block', width: '100%', border: 0, borderRadius: 2, ...(height ? { height } : { aspectRatio: '16 / 9' }) }}
+      />
+    </Box>
+  );
+}
+
+/**
+ * Title + URL fields, shared by "add" and "edit". Headers (`withUrl` false) have a title only; an embed
+ * (`embed`) takes a YouTube, Spotify or SoundCloud link and shows a preview.
+ */
 function LinkForm({
   initial,
   withUrl = true,
+  embed = false,
   submitLabel,
   busy,
   onSubmit,
@@ -64,6 +95,7 @@ function LinkForm({
 }: {
   initial?: { title: string; url: string };
   withUrl?: boolean;
+  embed?: boolean;
   submitLabel: string;
   busy?: boolean;
   onSubmit: (value: { title: string; url?: string }) => void;
@@ -72,7 +104,7 @@ function LinkForm({
   const [title, setTitle] = useState(initial?.title ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [touched, setTouched] = useState(false);
-  const urlOk = !withUrl || isValidUrl(url);
+  const urlOk = !withUrl || (embed ? parseEmbed(url) !== null : isValidUrl(url));
   const valid = title.trim().length > 0 && urlOk;
 
   return (
@@ -100,15 +132,18 @@ function LinkForm({
       />
       {withUrl && (
         <TextField
-          label="URL"
+          label={embed ? 'YouTube, Spotify or SoundCloud link' : 'URL'}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="example.com/my-page"
+          placeholder={embed ? 'https://youtu.be/…' : 'example.com/my-page'}
           error={touched && !urlOk}
-          helperText={touched && !urlOk ? 'Enter a web address like example.com' : undefined}
+          helperText={
+            touched && !urlOk ? (embed ? EMBED_HINT : 'Enter a web address like example.com') : undefined
+          }
           slotProps={{ htmlInput: { inputMode: 'url', autoCapitalize: 'off' } }}
         />
       )}
+      {embed && <EmbedPreview url={url} />}
       <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         <Button type="submit" variant="contained" disabled={busy}>
@@ -243,7 +278,8 @@ function LinkRow({
         <Box sx={{ p: 2 }}>
           <LinkForm
             initial={link}
-            withUrl={link.type === 'link'}
+            withUrl={link.type === 'link' || link.type === 'embed'}
+            embed={link.type === 'embed'}
             submitLabel="Save"
             onCancel={() => setEditing(false)}
             onSubmit={(v) => {
@@ -294,8 +330,9 @@ function LinkRow({
                 Section header
               </Typography>
             ) : (
-              link.type === 'link' && (
+              (link.type === 'link' || link.type === 'embed') && (
                 <Typography variant="body2" color="text.secondary" noWrap>
+                  {link.type === 'embed' && 'Embed · '}
                   {link.url}
                 </Typography>
               )
@@ -379,11 +416,12 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
       {adding ? (
         <Card sx={{ p: 2 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1.5 }}>
-            {adding === 'header' ? 'Add a section header' : 'Add a link'}
+            {adding === 'header' ? 'Add a section header' : adding === 'embed' ? 'Add an embed' : 'Add a link'}
           </Typography>
           <LinkForm
             key={adding}
-            withUrl={adding === 'link'}
+            withUrl={adding !== 'header'}
+            embed={adding === 'embed'}
             submitLabel="Add"
             busy={create.isPending}
             onCancel={() => setAdding(null)}
@@ -394,6 +432,9 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
         <Stack spacing={1}>
           <Button variant="contained" size="large" startIcon={<AddRoundedIcon />} onClick={() => setAdding('link')}>
             Add link
+          </Button>
+          <Button variant="outlined" startIcon={<SmartDisplayRoundedIcon />} onClick={() => setAdding('embed')}>
+            Add embed
           </Button>
           <Stack direction="row" spacing={1}>
             <Button fullWidth variant="outlined" startIcon={<TitleRoundedIcon />} onClick={() => setAdding('header')}>
