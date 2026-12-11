@@ -1,4 +1,4 @@
-import { CssBaseline, ThemeProvider } from '@mui/material';
+import '@fontsource-variable/dm-sans';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SnackbarProvider } from 'notistack';
 import { StrictMode } from 'react';
@@ -6,8 +6,8 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App';
 import { AuthProvider } from './auth/AuthProvider';
+import { DesignProvider } from './design/DesignProvider';
 import { ApiError } from './lib/api';
-import { theme } from './theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,8 +21,7 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider theme={theme} defaultMode="system">
-      <CssBaseline />
+    <DesignProvider>
       <SnackbarProvider maxSnack={3} autoHideDuration={3500} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
@@ -32,6 +31,6 @@ createRoot(document.getElementById('root')!).render(
           </BrowserRouter>
         </QueryClientProvider>
       </SnackbarProvider>
-    </ThemeProvider>
+    </DesignProvider>
   </StrictMode>,
 );

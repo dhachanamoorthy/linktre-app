@@ -20,8 +20,9 @@ import {
   useColorScheme,
 } from '@mui/material';
 import { useState } from 'react';
-import { Link as RouterLink, Outlet, useNavigate } from 'react-router';
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
+import { useDesign } from '../design/context';
 import { useMe } from '../lib/queries';
 
 export function AppLayout() {
@@ -29,6 +30,8 @@ export function AppLayout() {
   const { data: me } = useMe();
   const { mode, setMode } = useColorScheme();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { replayKey } = useDesign();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const close = () => setAnchor(null);
 
@@ -37,7 +40,7 @@ export function AppLayout() {
     mode === 'light' ? <LightModeRoundedIcon fontSize="small" /> : mode === 'dark' ? <DarkModeRoundedIcon fontSize="small" /> : <SettingsBrightnessRoundedIcon fontSize="small" />;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box className="app-canvas" sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <AppBar
         position="sticky"
         color="inherit"
@@ -108,7 +111,8 @@ export function AppLayout() {
           </Toolbar>
         </Container>
       </AppBar>
-      <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
+      {/* Keyed by path so the page entrance animation runs on each navigation. */}
+      <Container key={`${pathname}#${replayKey}`} className="app-page" maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
         <Outlet />
       </Container>
     </Box>

@@ -9,6 +9,7 @@ export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Lin
   const now = useNow();
   return (
     <Box
+      className="app-preview"
       sx={{
         width: 300,
         height: 600,
@@ -23,6 +24,8 @@ export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Lin
       aria-label="Page preview"
     >
       <PublicPage
+        // A new theme replays the entrance animation.
+        key={JSON.stringify(tree.theme)}
         preview
         page={tree}
         links={links
