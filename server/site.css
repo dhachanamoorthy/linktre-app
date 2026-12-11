@@ -33,7 +33,7 @@ ol {
   box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.2);
 }
 .white:hover {
-  background: #ede9fe;
+  background: #e4e4e7;
 }
 .ghost {
   border: 1px solid rgb(255 255 255 / 0.3);
@@ -42,13 +42,13 @@ ol {
 .ghost:hover {
   background: rgb(255 255 255 / 0.1);
 }
-.violet {
+.black {
   margin-top: 8px;
-  background: #7c3aed;
+  background: #18181b;
   color: #fff;
 }
-.violet:hover {
-  background: #6d28d9;
+.black:hover {
+  background: #3f3f46;
 }
 
 .message {
@@ -69,7 +69,7 @@ ol {
   font-weight: 600;
 }
 .message .code {
-  color: #7c3aed;
+  color: #18181b;
   font-size: 60px;
   font-weight: 700;
   line-height: 1;
@@ -84,23 +84,24 @@ ol {
   overflow: hidden;
   padding: 80px 24px 96px;
 }
+/* Soft light in two corners. Radial gradients fade to nothing, unlike a blurred circle, which shows
+   square edges where the header clips it. */
 .glow {
   position: absolute;
-  width: 384px;
-  height: 384px;
-  border-radius: 50%;
-  filter: blur(64px);
+  width: 640px;
+  height: 640px;
   pointer-events: none;
 }
 .glow-left {
-  top: -160px;
-  left: -160px;
-  background: rgb(124 58 237 / 0.4);
+  top: -320px;
+  left: -320px;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), transparent);
 }
 .glow-right {
-  right: -160px;
-  bottom: -160px;
-  background: rgb(219 39 119 / 0.3);
+  /* Fully faded by the header's bottom edge, so the clip doesn't show. */
+  right: -320px;
+  bottom: 0;
+  background: radial-gradient(closest-side, rgb(161 161 170 / 0.12), transparent);
 }
 .hero {
   position: relative;
@@ -112,10 +113,10 @@ ol {
   display: inline-block;
   margin-bottom: 20px;
   padding: 6px 16px;
-  border: 1px solid rgb(167 139 250 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.2);
   border-radius: 9999px;
-  background: rgb(139 92 246 / 0.1);
-  color: #ddd6fe;
+  background: rgb(255 255 255 / 0.06);
+  color: #e4e4e7;
   font-size: 14px;
   font-weight: 600;
 }
@@ -196,7 +197,8 @@ ol {
   height: 40px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: #7c3aed;
+  background: #fafafa;
+  color: #18181b;
   font-weight: 700;
 }
 .faq {

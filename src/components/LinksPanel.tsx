@@ -421,7 +421,7 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
       ) : (
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={links.map((l) => l.id)} strategy={verticalListSortingStrategy}>
-            <Stack spacing={1.25}>
+            <Stack className="app-stagger" spacing={1.25}>
               {links.map((link) => (
                 <LinkRow
                   key={link.id}

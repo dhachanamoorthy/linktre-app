@@ -74,9 +74,11 @@ test.describe('tree editor: links', () => {
     await row.getByRole('button', { name: 'Edit link' }).click();
     await row.getByLabel('Title').fill('New title');
     await row.getByLabel('URL').fill('new.example.org/path');
+    const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes('/links/'));
     await row.getByRole('button', { name: 'Save' }).click();
     await expect(row).toContainText('New title');
     await expect(row).toContainText('https://new.example.org/path');
+    expect((await saved).ok()).toBe(true); // the row updates first: wait for the server before reloading
 
     await page.reload();
     await expect(page.getByTestId('link-row')).toContainText('New title');
@@ -91,9 +93,11 @@ test.describe('tree editor: links', () => {
 
     const toggle = linkRow(page, 'Hidden').getByRole('switch', { name: 'Visible on page' });
     await expect(toggle).toBeChecked();
+    const saved = page.waitForResponse((r) => r.request().method() === 'PATCH' && r.url().includes('/links/'));
     await toggle.click();
     await expect(toggle).not.toBeChecked();
     expect(await previewLinkTitles(page)).toEqual(['Shown']);
+    expect((await saved).ok()).toBe(true);
 
     await page.reload();
     const after = linkRow(page, 'Hidden').getByRole('switch', { name: 'Visible on page' });
@@ -141,8 +145,12 @@ test.describe('tree editor: links', () => {
     // Feature the link.
     const star = linkRow(page, 'Shop').getByRole('button', { name: 'Featured' });
     await expect(star).toHaveAttribute('aria-pressed', 'false');
+    const featured = page.waitForResponse(
+      (r) => r.request().method() === 'PATCH' && Boolean(r.request().postData()?.includes('"featured"')),
+    );
     await star.click();
     await expect(star).toHaveAttribute('aria-pressed', 'true');
+    expect((await featured).ok()).toBe(true);
     const preview = page.getByLabel('Page preview');
     await expect(preview.getByText('Favourites', { exact: true })).toBeVisible();
     await expect(preview.locator('hr')).toHaveCount(1);
@@ -192,9 +200,12 @@ test.describe('tree editor: links', () => {
     await expect(go).toBeVisible();
 
     await go.getByRole('button', { name: 'Delete link' }).click();
+    // The list and the tab count update before the server answers: reloading earlier would cancel the delete.
+    const deleted = page.waitForResponse((r) => r.request().method() === 'DELETE' && r.url().includes('/links/'));
     await page.getByRole('dialog', { name: 'Delete "Go"?' }).getByRole('button', { name: 'Delete' }).click();
     await expect(go).toBeHidden();
     await expect(page.getByRole('tab', { name: 'Links (1)' })).toBeVisible();
+    expect((await deleted).ok()).toBe(true);
     await page.reload();
     await expect.poll(() => linkRowTitles(page)).toEqual(['Stay']);
   });
@@ -226,6 +237,7 @@ test.describe('tree editor: links', () => {
     const target = linkRow(page, 'C');
     const from = (await handle.boundingBox())!;
     const to = (await target.boundingBox())!;
+    const saved = page.waitForResponse((r) => r.url().endsWith('/links/order') && r.request().method() === 'PUT');
     await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(from.x + from.width / 2, from.y + 20, { steps: 5 });
@@ -233,6 +245,7 @@ test.describe('tree editor: links', () => {
     await page.mouse.up();
 
     await expect.poll(() => linkRowTitles(page)).toEqual(['B', 'C', 'A']);
+    expect((await saved).ok()).toBe(true);
     await page.reload();
     await expect.poll(() => linkRowTitles(page)).toEqual(['B', 'C', 'A']);
   });

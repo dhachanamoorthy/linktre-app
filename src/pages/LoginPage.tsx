@@ -1,4 +1,3 @@
-import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import GoogleIcon from '@mui/icons-material/Google';
 import PhoneIphoneRoundedIcon from '@mui/icons-material/PhoneIphoneRounded';
@@ -16,6 +15,7 @@ import { useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { FullPageSpinner } from '../components/FullPageSpinner';
+import { LogoMark } from '../components/LogoMark';
 import { auth } from '../lib/firebase';
 import { E164_PATTERN } from '../lib/validation';
 
@@ -84,7 +84,20 @@ export function LoginPage() {
         <CardContent sx={{ p: 4 }}>
           <Stack spacing={3}>
             <Stack spacing={1} sx={{ alignItems: 'center', textAlign: 'center' }}>
-              <AccountTreeRoundedIcon color="primary" sx={{ fontSize: 44 }} />
+              {/* The app icon: the mark on a dark rounded tile (docs/brand/linkpost-app-icon.svg). */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  width: 56,
+                  height: 56,
+                  borderRadius: '22%',
+                  bgcolor: 'text.primary',
+                  color: 'background.paper',
+                }}
+              >
+                <LogoMark sx={{ fontSize: 36 }} />
+              </Box>
               <Typography variant="h5">Welcome to Linkpost</Typography>
               <Typography color="text.secondary">One page for all your links.</Typography>
             </Stack>

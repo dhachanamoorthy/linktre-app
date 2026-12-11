@@ -51,7 +51,7 @@ function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; la
 function TreeCard({ tree, onShare, onDelete }: { tree: Tree; onShare: () => void; onDelete: () => void }) {
   const t = resolveTheme(tree.theme);
   return (
-    <Card sx={{ display: 'flex', flexDirection: 'column' }} data-testid="tree-card">
+    <Card className="app-lift" sx={{ display: 'flex', flexDirection: 'column' }} data-testid="tree-card">
       <CardActionArea component={RouterLink} to={`/trees/${tree.id}`} sx={{ flexGrow: 1 }}>
         <Box sx={{ height: 72, background: t.background }} />
         <CardContent sx={{ pt: 0 }}>
@@ -132,7 +132,7 @@ export function TreesPage() {
           ))}
         </Box>
       ) : trees && trees.length > 0 ? (
-        <Box sx={gridSx}>
+        <Box className="app-stagger" sx={gridSx}>
           {trees.map((tree) => (
             <TreeCard key={tree.id} tree={tree} onShare={() => setSharing(tree)} onDelete={() => setDeleting(tree)} />
           ))}
