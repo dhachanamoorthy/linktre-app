@@ -120,8 +120,10 @@ function treeDocument({ tree, links }: PublicTree, apiUrl: string, siteUrl: stri
               },
             }
       }
-      // One view per page per browser session; counted anyway when storage is blocked.
-      script={`(function(k,u){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}fetch(u,{method:'POST',keepalive:true}).catch(function(){})})(${scriptJson(`linkpost:viewed:${tree.name}`)},${scriptJson(viewUrl)})`}
+      // One view per page per browser session; counted anyway when storage is blocked. The API also
+      // de-duplicates and drops bots. The referrer goes form-encoded (a CORS "simple" request, no
+      // preflight); the request's own Referer header would only name this page.
+      script={`(function(k,u){try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}fetch(u,{method:'POST',keepalive:true,body:new URLSearchParams({referrer:document.referrer})}).catch(function(){})})(${scriptJson(`linkpost:viewed:${tree.name}`)},${scriptJson(viewUrl)})`}
     >
       {/* The API counts the click, then redirects to the real URL. */}
       <PublicPage

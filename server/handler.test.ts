@@ -48,6 +48,8 @@ describe('public page', () => {
     expect(html).toContain('content="index, follow"');
     expect(html).toContain('"@type":"ProfilePage"');
     expect(html).toContain(`${API}/public/trees/ada/view`);
+    // The view counter sends the visitor's referrer form-encoded (no CORS preflight).
+    expect(html).toContain('body:new URLSearchParams({referrer:document.referrer})');
   });
 
   it('renders headers and dividers without links, and marks featured links', async () => {

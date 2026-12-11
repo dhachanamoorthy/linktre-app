@@ -60,6 +60,7 @@ src/
     validation.ts       URL and name rules matching the API
     schedule.ts         link schedule: isLive (same rule as the API), status chips, datetime-local <-> UTC, useNow()
     socials.ts          social labels and validation
+    analytics.ts        labels for the analytics breakdowns (referrer, device, country)
   theme/presets.json    theme presets, button styles, fonts (ids must match the API)
   theme/presets.ts      resolveTheme()
   public/               shared by the dashboard and server/: PublicPage + page.css, SocialIcon, routes.ts
@@ -81,6 +82,7 @@ Who answers a path: static files first; then the dashboard (`app.html`) for the 
 - `server/handler.tsx`: routing, caching, user pages, 404 and 503. `LandingPage.tsx`, `textFiles.ts` (robots, sitemap, llms.txt), `Document.tsx` (the HTML head), `site.ts` (product facts; keep its limits in step with the API), `site.css`.
 - User pages are cached by Netlify's CDN for 15 s (then served stale for up to 60 s while refreshing); API failures are a 503 and never cached. So a scheduled link can appear or disappear up to about that late; the API filters by schedule, the page never does.
 - "Hide from search engines" (`hideFromSearch`) → `noindex, nofollow` and no structured data. The dashboard itself is always `noindex`.
+- The inline view counter POSTs `referrer=<document.referrer>` form-encoded (a CORS simple request, no preflight) to `API/public/trees/:name/view`, once per browser session. The API also ignores bots and repeats by the same visitor (IP + user agent) within 30 minutes, and keeps only the referrer's host.
 - Link buttons point to `API/r/:treeId/:linkId`, which counts the click and redirects. Don't link to the raw URL. Section headers and dividers (link `type`) are not links and have no `href`; `type`/`featured` missing from an older API response mean a plain link.
 - Social icons link through `socialHref()`: `email` → `mailto:`, `whatsapp` (`+<digits>`) → `https://wa.me/<digits>`. They stay out of the structured data's `sameAs`.
 - `PublicPage` is also the dashboard's phone preview: no MUI, hooks or browser APIs in it.
@@ -115,6 +117,7 @@ Writing tests:
 - Match link rows with `linkRow(page, title)`, not `hasText` (titles also appear inside URLs such as `a.example.com`). Drag with `keyboardMove()`, which pauses between keys for dnd-kit.
 - Hooks for tests: `data-testid="link-row"`, `"tree-card"` and `"link-stat"`, `aria-label="Page preview"`, `Reorder <title>` drag handles. Keep them when changing components.
 - Test titles must be the same in every worker process, so don't put random values in them.
+- Views and clicks are de-duplicated by the API per visitor (IP + user agent, 30 minutes) and requests without a browser user agent count as bots. All tests share one IP, so to count several views or clicks send `headers: { 'User-Agent': visitorUa(n) }` with different `n` (or a browser context with its own `userAgent`).
 - Playwright can't intercept the target of a server redirect; to test `/r/...` clicks, `route.fetch({ maxRedirects: 0 })` and then fulfil.
 
 ## Known gaps
