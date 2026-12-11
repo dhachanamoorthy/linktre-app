@@ -132,7 +132,9 @@ function treeDocument({ tree, links }: PublicTree, apiUrl: string, siteUrl: stri
           id: l.id,
           type: l.type,
           title: l.title,
+          // For an embed this is the fallback link; the player itself uses only the API-built embedUrl.
           href: `${apiUrl}/r/${tree.id}/${l.id}`,
+          embedUrl: l.embedUrl,
           featured: l.featured,
         }))}
       />

@@ -52,14 +52,19 @@ export type TreeUpdate = Partial<
   Pick<Tree, 'name' | 'title' | 'bio' | 'avatarUrl' | 'socials' | 'theme' | 'hideFromSearch'>
 >;
 
-/** `link` is a button; `header` a section title (url ''); `divider` a rule (title and url ''). */
-export type LinkType = 'link' | 'header' | 'divider';
+/**
+ * `link` is a button; `header` a section title (url ''); `divider` a rule (title and url ''); `embed` a
+ * YouTube/Spotify/SoundCloud player (`url` = canonical page URL, `embedUrl` = iframe src, both built by the API).
+ */
+export type LinkType = 'link' | 'header' | 'divider' | 'embed';
 
 export interface Link {
   id: string;
   type: LinkType;
   title: string;
   url: string;
+  /** iframe src of an embed, built by the API; null for other types (missing on an older API). */
+  embedUrl?: string | null;
   /** Highlighted button; only type 'link' can be featured. */
   featured: boolean;
   enabled: boolean;
@@ -73,7 +78,7 @@ export interface Link {
   updatedAt: string | null;
 }
 
-/** Body of `POST /trees/:id/links`. `url` is required for links only; dividers have no title. */
+/** Body of `POST /trees/:id/links`. `url` is required for links and embeds (a YouTube, Spotify or SoundCloud link); dividers have no title. */
 export type LinkCreate = { type?: LinkType; title?: string; url?: string; featured?: boolean } & Partial<
   Pick<Link, 'enabled' | 'startsAt' | 'endsAt'>
 >;

@@ -12,7 +12,7 @@ export interface PublicTree {
     updatedAt: string | null;
   };
   /** `type` and `featured` are missing from older API responses (= 'link', false). */
-  links: { id: string; type?: LinkType; title: string; url: string; featured?: boolean }[];
+  links: { id: string; type?: LinkType; title: string; url: string; embedUrl?: string | null; featured?: boolean }[];
 }
 
 // Netlify stops a function after 10 s; leave room to answer with our own error page.
