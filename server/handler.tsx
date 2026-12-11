@@ -29,10 +29,18 @@ const cacheHeaders = (seconds: number): Record<string, string> =>
       }
     : { 'Cache-Control': 'no-store' };
 
+/** Same as the static files' headers in netlify.toml: nothing here is meant to be framed by other sites. */
+const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy': "frame-ancestors 'none'",
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+};
+
 const respond = (body: string, type: string, status: number, seconds: number) =>
   new Response(body, {
     status,
-    headers: { 'Content-Type': `${type}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', ...cacheHeaders(seconds) },
+    headers: { 'Content-Type': `${type}; charset=utf-8`, ...SECURITY_HEADERS, ...cacheHeaders(seconds) },
   });
 
 const html = (doc: ReactElement, status: number, seconds: number) =>
