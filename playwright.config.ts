@@ -43,6 +43,9 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     permissions: ['clipboard-read', 'clipboard-write'],
+    // The dashboard's entrance animations (src/design/globalStyles.ts) stop under reduced motion, so
+    // sizes and positions are final when measured.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
