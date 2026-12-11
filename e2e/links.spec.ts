@@ -121,6 +121,8 @@ test.describe('tree editor: links', () => {
     // A divider is added straight away.
     await page.getByRole('button', { name: 'Add divider' }).click();
     await expect(page.getByTestId('link-row')).toHaveCount(3);
+    // The tab counts plain links only, like the page's linkCount.
+    await expect(page.getByRole('tab', { name: 'Links (1)' })).toBeVisible();
     const divider = page.getByTestId('link-row').nth(2);
     await expect(divider).toContainText('Divider');
     await expect(divider.getByRole('button', { name: 'Edit link' })).toHaveCount(0);
