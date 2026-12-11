@@ -79,6 +79,8 @@ src/
 
 Who answers a path: static files first; then the dashboard (`app.html`) for the first segments in `src/public/routes.ts`; everything else is the handler. The dashboard's HTML is `app.html`, not `index.html`, because Netlify would serve a static `index.html` at `/` in place of the landing page. **Adding a dashboard route with a new first segment** means changing `App.tsx`, `src/public/routes.ts`, `netlify.toml`, `netlify/functions/public.mjs` and the API's reserved names; `server/routes.test.ts` fails if they disagree.
 
+Security headers: the dashboard's are `[[headers]]` in `netlify.toml` (one block per dashboard route plus `/app.html`, with `frame-ancestors 'none'` and `X-Frame-Options: DENY`); public and landing pages get `SECURITY_HEADERS` from `server/handler.tsx`, because netlify.toml headers don't reach function responses. Public pages have `frame-src 'none'` and may themselves be framed. No `script-src`/`connect-src` policy yet: Firebase Auth (reCAPTCHA, Google popup) needs a tested allowlist first.
+
 - `server/handler.tsx`: routing, caching, user pages, 404 and 503. `LandingPage.tsx`, `textFiles.ts` (robots, sitemap, llms.txt), `Document.tsx` (the HTML head), `site.ts` (product facts; keep its limits in step with the API), `site.css`.
 - User pages are cached by Netlify's CDN for 15 s (then served stale for up to 60 s while refreshing); API failures are a 503 and never cached. So a scheduled link can appear or disappear up to about that late; the API filters by schedule, the page never does.
 - "Hide from search engines" (`hideFromSearch`) → `noindex, nofollow` and no structured data. The dashboard itself is always `noindex`.

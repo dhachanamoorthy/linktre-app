@@ -53,7 +53,7 @@ component → hook in lib/queries.ts → api.* in lib/api.ts → axios (token pe
 | I want to… | Go to |
 |---|---|
 | Call a new endpoint | `lib/api.ts` + `lib/types.ts` + a hook in `lib/queries.ts` |
-| Add a dashboard page | `src/pages/`, route in `App.tsx`; **if the first segment is new**: also `src/public/routes.ts`, `netlify.toml`, `netlify/functions/public.mjs`, the API's `RESERVED_TREE_NAMES`. `server/routes.test.ts` fails if they disagree |
+| Add a dashboard page | `src/pages/`, route in `App.tsx`; **if the first segment is new**: also `src/public/routes.ts`, `netlify.toml`, `netlify/functions/public.mjs`, the API's `RESERVED_TREE_NAMES`. `server/routes.test.ts` fails if they disagree (it also checks the dashboard's security headers block in `netlify.toml`) |
 | Add a theme, font or button style | `src/theme/presets.json` (ids must match `../linktre/src/module/tree/tree.constants.ts`), `lib/types.ts`; `presets.ts` resolves it |
 | Add a social network | `SOCIAL_KEYS` in `lib/types.ts`, `lib/socials.ts` (label, `normaliseSocial`, validation, `socialHref` for non-URL values such as `mailto:` and `wa.me`), `public/SocialIcon.tsx`, API constants and `SocialsDto` |
 | Change when a link is shown (schedule) | `lib/schedule.ts` `isLive` **and** `../linktre/src/module/link/link.schedule.ts`; the schedule UI is `ScheduleDialog`/`ScheduleChip` in `components/LinksPanel.tsx` |

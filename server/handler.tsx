@@ -29,10 +29,23 @@ const cacheHeaders = (seconds: number): Record<string, string> =>
       }
     : { 'Cache-Control': 'no-store' };
 
+/**
+ * Security headers for every rendered response. netlify.toml headers don't reach function
+ * responses, so they are set here; the dashboard's are in netlify.toml.
+ * frame-src 'none': pages embed nothing yet (open it per provider when embeds land).
+ * No frame-ancestors: people may show their page inside their own site.
+ */
+export const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'",
+};
+
 const respond = (body: string, type: string, status: number, seconds: number) =>
   new Response(body, {
     status,
-    headers: { 'Content-Type': `${type}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', ...cacheHeaders(seconds) },
+    headers: { 'Content-Type': `${type}; charset=utf-8`, ...SECURITY_HEADERS, ...cacheHeaders(seconds) },
   });
 
 const html = (doc: ReactElement, status: number, seconds: number) =>
