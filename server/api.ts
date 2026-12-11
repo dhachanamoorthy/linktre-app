@@ -1,3 +1,4 @@
+import type { LinkType } from '../src/lib/types';
 import { TREE_NAME_PATTERN } from '../src/lib/validation';
 import type { PublicPageData } from '../src/public/PublicPage';
 
@@ -10,7 +11,8 @@ export interface PublicTree {
     hideFromSearch: boolean;
     updatedAt: string | null;
   };
-  links: { id: string; title: string; url: string }[];
+  /** `type` and `featured` are missing from older API responses (= 'link', false). */
+  links: { id: string; type?: LinkType; title: string; url: string; featured?: boolean }[];
 }
 
 // Netlify stops a function after 10 s; leave room to answer with our own error page.

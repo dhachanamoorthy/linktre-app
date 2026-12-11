@@ -12,8 +12,14 @@ export const SOCIAL_KEYS = [
   'github',
   'tiktok',
   'website',
+  'threads',
+  'twitch',
+  'spotify',
+  'whatsapp',
+  'email',
 ] as const;
 export type SocialKey = (typeof SOCIAL_KEYS)[number];
+/** URLs, except `email` (an address) and `whatsapp` (`+<digits>`); `socialHref` turns each into a link. */
 export type Socials = Partial<Record<SocialKey, string>>;
 
 export interface TreeTheme {
@@ -46,10 +52,16 @@ export type TreeUpdate = Partial<
   Pick<Tree, 'name' | 'title' | 'bio' | 'avatarUrl' | 'socials' | 'theme' | 'hideFromSearch'>
 >;
 
+/** `link` is a button; `header` a section title (url ''); `divider` a rule (title and url ''). */
+export type LinkType = 'link' | 'header' | 'divider';
+
 export interface Link {
   id: string;
+  type: LinkType;
   title: string;
   url: string;
+  /** Highlighted button; only type 'link' can be featured. */
+  featured: boolean;
   enabled: boolean;
   position: number;
   clicks: number;
@@ -61,8 +73,13 @@ export interface Link {
   updatedAt: string | null;
 }
 
-/** Body of `PATCH /trees/:id/links/:linkId`; null clears `startsAt`/`endsAt`. */
-export type LinkUpdate = Partial<Pick<Link, 'title' | 'url' | 'enabled' | 'startsAt' | 'endsAt'>>;
+/** Body of `POST /trees/:id/links`. `url` is required for links only; dividers have no title. */
+export type LinkCreate = { type?: LinkType; title?: string; url?: string; featured?: boolean } & Partial<
+  Pick<Link, 'enabled' | 'startsAt' | 'endsAt'>
+>;
+
+/** Body of `PATCH /trees/:id/links/:linkId` (the type is fixed); null clears `startsAt`/`endsAt`. */
+export type LinkUpdate = Partial<Pick<Link, 'title' | 'url' | 'featured' | 'enabled' | 'startsAt' | 'endsAt'>>;
 
 export interface User {
   uid: string;
@@ -84,5 +101,6 @@ export interface TreeAnalytics {
   totals: { views: number; clicks: number };
   period: { views: number; clicks: number };
   daily: { date: string; views: number; clicks: number }[];
-  links: { id: string; title: string; enabled: boolean; clicks: number }[];
+  /** Type 'link' only. `clicks` is all-time; `periodClicks` is the range (older APIs: missing). */
+  links: { id: string; title: string; enabled: boolean; clicks: number; periodClicks?: number }[];
 }

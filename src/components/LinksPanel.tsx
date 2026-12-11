@@ -20,6 +20,10 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import EventRoundedIcon from '@mui/icons-material/EventRounded';
+import HorizontalRuleRoundedIcon from '@mui/icons-material/HorizontalRuleRounded';
+import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import TitleRoundedIcon from '@mui/icons-material/TitleRounded';
 import TouchAppRoundedIcon from '@mui/icons-material/TouchAppRounded';
 import {
   Box,
@@ -42,28 +46,33 @@ import {
 import { useState } from 'react';
 import { useLinkMutations } from '../lib/queries';
 import { formatWhen, isLive, type Schedule, scheduleEdit, scheduleStatus, toLocalInput, useNow } from '../lib/schedule';
-import type { Link } from '../lib/types';
+import type { Link, LinkType } from '../lib/types';
 import { isValidUrl, normaliseUrl } from '../lib/validation';
 import { ConfirmDialog } from './ConfirmDialog';
 
-/** Title + URL fields, shared by "add" and "edit". */
+/** How a row is named in labels and dialogs; dividers have no title. */
+const rowName = (link: Link) => (link.type === 'divider' ? 'divider' : link.title);
+
+/** Title + URL fields, shared by "add" and "edit". Headers (`withUrl` false) have a title only. */
 function LinkForm({
   initial,
+  withUrl = true,
   submitLabel,
   busy,
   onSubmit,
   onCancel,
 }: {
   initial?: { title: string; url: string };
+  withUrl?: boolean;
   submitLabel: string;
   busy?: boolean;
-  onSubmit: (value: { title: string; url: string }) => void;
+  onSubmit: (value: { title: string; url?: string }) => void;
   onCancel?: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [url, setUrl] = useState(initial?.url ?? '');
   const [touched, setTouched] = useState(false);
-  const urlOk = isValidUrl(url);
+  const urlOk = !withUrl || isValidUrl(url);
   const valid = title.trim().length > 0 && urlOk;
 
   return (
@@ -74,7 +83,7 @@ function LinkForm({
         e.preventDefault();
         setTouched(true);
         if (!valid) return;
-        onSubmit({ title: title.trim(), url: normaliseUrl(url) });
+        onSubmit(withUrl ? { title: title.trim(), url: normaliseUrl(url) } : { title: title.trim() });
         if (!initial) {
           setTitle('');
           setUrl('');
@@ -83,21 +92,23 @@ function LinkForm({
       }}
     >
       <TextField
-        label="Title"
+        label={withUrl ? 'Title' : 'Header text'}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         slotProps={{ htmlInput: { maxLength: 80 } }}
         error={touched && !title.trim()}
       />
-      <TextField
-        label="URL"
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="example.com/my-page"
-        error={touched && !urlOk}
-        helperText={touched && !urlOk ? 'Enter a web address like example.com' : undefined}
-        slotProps={{ htmlInput: { inputMode: 'url', autoCapitalize: 'off' } }}
-      />
+      {withUrl && (
+        <TextField
+          label="URL"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="example.com/my-page"
+          error={touched && !urlOk}
+          helperText={touched && !urlOk ? 'Enter a web address like example.com' : undefined}
+          slotProps={{ htmlInput: { inputMode: 'url', autoCapitalize: 'off' } }}
+        />
+      )}
       <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         <Button type="submit" variant="contained" disabled={busy}>
@@ -129,10 +140,10 @@ function ScheduleDialog({
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs" fullWidth>
-      <DialogTitle>Schedule "{link.title}"</DialogTitle>
+      <DialogTitle>{link.type === 'divider' ? 'Schedule divider' : `Schedule "${link.title}"`}</DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
-          The link shows on your page only between these times (your time zone). Leave a field empty for no limit.
+          It shows on your page only between these times (your time zone). Leave a field empty for no limit.
         </DialogContentText>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <TextField
@@ -197,6 +208,7 @@ function LinkRow({
   link,
   now,
   onToggle,
+  onFeature,
   onSave,
   onSchedule,
   onDelete,
@@ -204,7 +216,8 @@ function LinkRow({
   link: Link;
   now: number;
   onToggle: (enabled: boolean) => void;
-  onSave: (value: { title: string; url: string }) => void;
+  onFeature: (featured: boolean) => void;
+  onSave: (value: { title: string; url?: string }) => void;
   onSchedule: (value: Partial<Schedule>) => void;
   onDelete: () => void;
 }) {
@@ -230,6 +243,7 @@ function LinkRow({
         <Box sx={{ p: 2 }}>
           <LinkForm
             initial={link}
+            withUrl={link.type === 'link'}
             submitLabel="Save"
             onCancel={() => setEditing(false)}
             onSubmit={(v) => {
@@ -254,7 +268,7 @@ function LinkRow({
             ref={setActivatorNodeRef}
             {...attributes}
             {...listeners}
-            aria-label={`Reorder ${link.title}`}
+            aria-label={`Reorder ${rowName(link)}`}
             sx={{ cursor: 'grab', touchAction: 'none' }}
           >
             <DragIndicatorRoundedIcon />
@@ -265,27 +279,58 @@ function LinkRow({
               flex: { xs: '1 1 calc(100% - 64px)', sm: '1 1 auto' },
             }}
           >
-            <Typography sx={{ fontWeight: 600 }} noWrap>
-              {link.title}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" noWrap>
-              {link.url}
-            </Typography>
+            {link.type === 'divider' ? (
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', color: 'text.secondary' }}>
+                <HorizontalRuleRoundedIcon fontSize="small" />
+                <Typography>Divider</Typography>
+              </Stack>
+            ) : (
+              <Typography sx={{ fontWeight: 600 }} noWrap>
+                {link.title}
+              </Typography>
+            )}
+            {link.type === 'header' ? (
+              <Typography variant="body2" color="text.secondary">
+                Section header
+              </Typography>
+            ) : (
+              link.type === 'link' && (
+                <Typography variant="body2" color="text.secondary" noWrap>
+                  {link.url}
+                </Typography>
+              )
+            )}
           </Box>
           <Stack
             direction="row"
             spacing={1}
+            useFlexGap
             sx={{
               alignItems: 'center',
               justifyContent: 'flex-end',
+              flexWrap: { xs: 'wrap', sm: 'nowrap' }, // narrow phones: controls wrap instead of overflowing
               flexShrink: 0,
               width: { xs: '100%', sm: 'auto' },
             }}
           >
             <ScheduleChip link={link} now={now} />
-            <Tooltip title="All-time clicks">
-              <Chip size="small" icon={<TouchAppRoundedIcon />} label={link.clicks} variant="outlined" />
-            </Tooltip>
+            {link.type === 'link' && (
+              <>
+                <Tooltip title="All-time clicks">
+                  <Chip size="small" icon={<TouchAppRoundedIcon />} label={link.clicks} variant="outlined" />
+                </Tooltip>
+                <Tooltip title={link.featured ? 'Featured: click to stop highlighting' : 'Highlight this link'}>
+                  <IconButton
+                    onClick={() => onFeature(!link.featured)}
+                    aria-label="Featured"
+                    aria-pressed={link.featured}
+                    color={link.featured ? 'warning' : 'default'}
+                  >
+                    {link.featured ? <StarRoundedIcon fontSize="small" /> : <StarBorderRoundedIcon fontSize="small" />}
+                  </IconButton>
+                </Tooltip>
+              </>
+            )}
             <Tooltip title={link.enabled ? 'Visible: click to hide' : 'Hidden: click to show'}>
               <Switch
                 checked={link.enabled}
@@ -296,9 +341,11 @@ function LinkRow({
             <IconButton onClick={() => setScheduling(true)} aria-label="Schedule">
               <EventRoundedIcon fontSize="small" />
             </IconButton>
-            <IconButton onClick={() => setEditing(true)} aria-label="Edit link">
-              <EditRoundedIcon fontSize="small" />
-            </IconButton>
+            {link.type !== 'divider' && (
+              <IconButton onClick={() => setEditing(true)} aria-label="Edit link">
+                <EditRoundedIcon fontSize="small" />
+              </IconButton>
+            )}
             <IconButton onClick={onDelete} aria-label="Delete link">
               <DeleteOutlineRoundedIcon fontSize="small" />
             </IconButton>
@@ -312,7 +359,8 @@ function LinkRow({
 
 export function LinksPanel({ treeId, links, loading }: { treeId: string; links: Link[]; loading: boolean }) {
   const { create, update, remove, reorder } = useLinkMutations(treeId);
-  const [adding, setAdding] = useState(false);
+  /** Which "add" form is open; dividers need no form. */
+  const [adding, setAdding] = useState<Exclude<LinkType, 'divider'> | null>(null);
   const [deleting, setDeleting] = useState<Link | null>(null);
   const now = useNow();
   const sensors = useSensors(
@@ -331,19 +379,37 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
       {adding ? (
         <Card sx={{ p: 2 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1.5 }}>
-            Add a link
+            {adding === 'header' ? 'Add a section header' : 'Add a link'}
           </Typography>
           <LinkForm
+            key={adding}
+            withUrl={adding === 'link'}
             submitLabel="Add"
             busy={create.isPending}
-            onCancel={() => setAdding(false)}
-            onSubmit={(v) => create.mutate(v, { onSuccess: () => setAdding(false) })}
+            onCancel={() => setAdding(null)}
+            onSubmit={(v) => create.mutate({ type: adding, ...v }, { onSuccess: () => setAdding(null) })}
           />
         </Card>
       ) : (
-        <Button variant="contained" size="large" startIcon={<AddRoundedIcon />} onClick={() => setAdding(true)}>
-          Add link
-        </Button>
+        <Stack spacing={1}>
+          <Button variant="contained" size="large" startIcon={<AddRoundedIcon />} onClick={() => setAdding('link')}>
+            Add link
+          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button fullWidth variant="outlined" startIcon={<TitleRoundedIcon />} onClick={() => setAdding('header')}>
+              Add header
+            </Button>
+            <Button
+              fullWidth
+              variant="outlined"
+              startIcon={<HorizontalRuleRoundedIcon />}
+              disabled={create.isPending}
+              onClick={() => create.mutate({ type: 'divider' })}
+            >
+              Add divider
+            </Button>
+          </Stack>
+        </Stack>
       )}
 
       {loading ? (
@@ -362,6 +428,7 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
                   link={link}
                   now={now}
                   onToggle={(enabled) => update.mutate({ id: link.id, enabled })}
+                  onFeature={(featured) => update.mutate({ id: link.id, featured })}
                   onSave={(v) => update.mutate({ id: link.id, ...v })}
                   onSchedule={(v) => update.mutate({ id: link.id, ...v })}
                   onDelete={() => setDeleting(link)}
@@ -379,14 +446,14 @@ export function LinksPanel({ treeId, links, loading }: { treeId: string; links: 
 
       <ConfirmDialog
         open={Boolean(deleting)}
-        title={`Delete "${deleting?.title}"?`}
+        title={deleting?.type === 'divider' ? 'Delete this divider?' : `Delete "${deleting?.title}"?`}
         onClose={() => setDeleting(null)}
         onConfirm={() => {
           if (deleting) remove.mutate(deleting.id);
           setDeleting(null);
         }}
       >
-        Its click history is removed from the per-link stats.
+        {deleting?.type === 'link' ? 'Its click history is removed from the per-link stats.' : 'It is removed from your page.'}
       </ConfirmDialog>
     </Stack>
   );

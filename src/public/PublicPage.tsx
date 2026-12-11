@@ -1,5 +1,5 @@
-import { SOCIAL_LABELS } from '../lib/socials';
-import { SOCIAL_KEYS, type Socials, type TreeTheme } from '../lib/types';
+import { SOCIAL_LABELS, socialHref } from '../lib/socials';
+import { type LinkType, SOCIAL_KEYS, type Socials, type TreeTheme } from '../lib/types';
 import { resolveTheme } from '../theme/presets';
 import { SocialIcon } from './SocialIcon';
 
@@ -11,10 +11,21 @@ export interface PublicPageData {
   theme: TreeTheme;
 }
 
+/** One row of the page. Headers and dividers ignore `href` and are not clickable. */
+export interface PublicPageLink {
+  id: string;
+  /** Missing (older API) = 'link'. */
+  type?: LinkType;
+  title: string;
+  /** What the button points at: the click counter on the real page, the URL itself in the preview. */
+  href: string;
+  /** Highlighted button (type 'link' only). */
+  featured?: boolean;
+}
+
 interface Props {
   page: PublicPageData;
-  /** `href` is what the button points at: the click counter on the real page, the URL itself in the preview. */
-  links: { id: string; title: string; href: string }[];
+  links: PublicPageLink[];
   /** Phone preview in the dashboard: smaller, no headings or navigation of its own, links open in a new tab. */
   preview?: boolean;
 }
@@ -28,6 +39,7 @@ export function PublicPage({ page, links, preview = false }: Props) {
   const socials = SOCIAL_KEYS.filter((k) => page.socials[k]);
   const Root = preview ? 'div' : 'main';
   const Title = preview ? 'p' : 'h1';
+  const Heading = preview ? 'p' : 'h2';
 
   return (
     <Root
@@ -70,7 +82,7 @@ export function PublicPage({ page, links, preview = false }: Props) {
               {socials.map((k) => (
                 <a
                   key={k}
-                  href={page.socials[k]}
+                  href={socialHref(k, page.socials[k]!)}
                   aria-label={SOCIAL_LABELS[k]}
                   title={SOCIAL_LABELS[k]}
                   rel="noopener noreferrer me"
@@ -83,23 +95,36 @@ export function PublicPage({ page, links, preview = false }: Props) {
 
         {links.length > 0 ? (
           <ul className="lp-links">
-            {links.map((link) => (
-              <li key={link.id}>
-                <a
-                  href={link.href}
-                  target={preview ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                  style={{
-                    background: t.button,
-                    color: t.buttonText,
-                    borderRadius: t.radius,
-                    border: `2px solid ${t.outline ? t.text : 'transparent'}`,
-                  }}
-                >
-                  {link.title}
-                </a>
-              </li>
-            ))}
+            {links.map((link) =>
+              link.type === 'header' ? (
+                <li key={link.id} className="lp-header">
+                  <Heading>{link.title}</Heading>
+                </li>
+              ) : link.type === 'divider' ? (
+                <li key={link.id} className="lp-divider" aria-hidden>
+                  <hr style={{ borderColor: t.muted }} />
+                </li>
+              ) : (
+                <li key={link.id}>
+                  <a
+                    href={link.href}
+                    target={preview ? '_blank' : undefined}
+                    rel="noopener noreferrer"
+                    className={link.featured ? 'lp-featured' : undefined}
+                    style={{
+                      background: t.button,
+                      color: t.buttonText,
+                      borderRadius: t.radius,
+                      border: `2px solid ${t.outline ? t.text : 'transparent'}`,
+                      // The ring takes the page's text colour, so it shows on every theme.
+                      outlineColor: link.featured ? t.text : undefined,
+                    }}
+                  >
+                    {link.title}
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
         ) : (
           <p className="lp-empty" style={{ color: t.muted }}>

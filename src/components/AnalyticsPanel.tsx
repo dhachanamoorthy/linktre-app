@@ -30,6 +30,10 @@ function StatCard({ label, value, hint }: { label: string; value: string; hint?:
   );
 }
 
+/** Clicks per view as a whole percent, or '–' when there were no views (or the API sent no count). */
+const rate = (clicks: number | undefined, views: number) =>
+  clicks === undefined || views === 0 ? '–' : `${Math.round((clicks / views) * 100)}%`;
+
 const shortDate = (iso: string) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
@@ -39,7 +43,7 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
 
   if (error) return <Alert severity="error">{errorMessage(error)}</Alert>;
 
-  const ctr = data && data.period.views > 0 ? `${Math.round((data.period.clicks / data.period.views) * 100)}%` : '–';
+  const ctr = data ? rate(data.period.clicks, data.period.views) : '–';
   const maxClicks = Math.max(1, ...(data?.links.map((l) => l.clicks) ?? [0]));
 
   return (
@@ -79,23 +83,39 @@ export function AnalyticsPanel({ treeId }: { treeId: string }) {
           </Card>
 
           <Card sx={{ p: 2 }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1.5 }}>
-              Clicks per link (all time)
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: data.links.length ? 0 : 1.5 }}>
+              Clicks per link
             </Typography>
             {data.links.length === 0 ? (
               <Typography color="text.secondary">No links yet.</Typography>
             ) : (
               <Stack spacing={1.5}>
+                <Typography variant="caption" color="text.secondary">
+                  Bars show all-time clicks. Click rate is the link's clicks per page view in the last {days} days.
+                </Typography>
                 {data.links.map((l) => (
-                  <div key={l.id}>
-                    <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
-                      <Typography variant="body2" noWrap sx={{ color: l.enabled ? 'text.primary' : 'text.disabled' }}>
+                  <div key={l.id} data-testid="link-stat">
+                    <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                      <Typography
+                        variant="body2"
+                        noWrap
+                        sx={{ minWidth: 0, color: l.enabled ? 'text.primary' : 'text.disabled' }}
+                      >
                         {l.title}
                         {!l.enabled && ' (hidden)'}
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                        {l.clicks.toLocaleString()}
-                      </Typography>
+                      <Stack direction="row" spacing={1.5} sx={{ flexShrink: 0 }}>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          title={`${(l.periodClicks ?? 0).toLocaleString()} clicks in the last ${days} days`}
+                        >
+                          {rate(l.periodClicks, data.period.views)} click rate
+                        </Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                          {l.clicks.toLocaleString()}
+                        </Typography>
+                      </Stack>
                     </Stack>
                     <LinearProgress variant="determinate" value={(l.clicks / maxClicks) * 100} sx={{ height: 6, borderRadius: 3 }} />
                   </div>

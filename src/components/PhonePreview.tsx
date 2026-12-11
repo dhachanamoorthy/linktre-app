@@ -25,7 +25,9 @@ export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Lin
       <PublicPage
         preview
         page={tree}
-        links={links.filter((l) => isLive(l, now)).map((l) => ({ id: l.id, title: l.title, href: l.url }))}
+        links={links
+          .filter((l) => isLive(l, now))
+          .map((l) => ({ id: l.id, type: l.type, title: l.title, href: l.url, featured: l.featured }))}
       />
     </Box>
   );

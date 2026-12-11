@@ -20,8 +20,7 @@ import {
 import type { ReactNode } from 'react';
 import { config } from '../lib/config';
 import { SOCIAL_KEYS, type ButtonStyle, type FontFamily, type ThemePreset } from '../lib/types';
-import { invalidSocials, SOCIAL_LABELS } from '../lib/socials';
-import { normaliseUrl } from '../lib/validation';
+import { invalidSocials, normaliseSocial, SOCIAL_LABELS, socialHint } from '../lib/socials';
 import { BUTTON_STYLES, FONTS, PRESETS } from '../theme/presets';
 import { ImageUploadButton } from './ImageUploadButton';
 import type { PublicPageData } from '../public/PublicPage';
@@ -234,12 +233,16 @@ export function AppearancePanel({
               label={SOCIAL_LABELS[k]}
               value={draft.socials[k] ?? ''}
               onChange={(e) => set('socials', { ...draft.socials, [k]: e.target.value })}
-              onBlur={(e) => e.target.value && set('socials', { ...draft.socials, [k]: normaliseUrl(e.target.value) })}
+              onBlur={(e) => e.target.value && set('socials', { ...draft.socials, [k]: normaliseSocial(k, e.target.value) })}
+              placeholder={k === 'whatsapp' ? '+1 555 555 0100' : k === 'email' ? 'me@example.com' : undefined}
               error={badSocials.includes(k)}
-              helperText={badSocials.includes(k) ? 'Enter a full web address' : undefined}
+              helperText={badSocials.includes(k) ? socialHint(k) : undefined}
               slotProps={{
                 input: { startAdornment: <SocialIcon kind={k} size={18} style={{ flexShrink: 0, marginRight: 8, opacity: 0.55 }} /> },
-                htmlInput: { inputMode: 'url', autoCapitalize: 'off' },
+                htmlInput: {
+                  inputMode: k === 'whatsapp' ? 'tel' : k === 'email' ? 'email' : 'url',
+                  autoCapitalize: 'off',
+                },
               }}
             />
           ))}
