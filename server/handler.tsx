@@ -30,16 +30,22 @@ const cacheHeaders = (seconds: number): Record<string, string> =>
     : { 'Cache-Control': 'no-store' };
 
 /**
- * Security headers for every rendered response. netlify.toml headers don't reach function
- * responses, so they are set here; the dashboard's are in netlify.toml.
- * frame-src 'none': pages embed nothing yet (open it per provider when embeds land).
- * No frame-ancestors: people may show their page inside their own site.
+ * Headers of every response of this function (netlify.toml headers don't reach function responses).
+ * frame-src lists the embed players only (`embedUrl` origins, see src/lib/embed.ts).
+ * frame-ancestors / X-Frame-Options: no site may frame these pages (clickjacking).
  */
 export const SECURITY_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'Content-Security-Policy': "base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'",
+  'Content-Security-Policy': [
+    "base-uri 'self'",
+    "object-src 'none'",
+    'frame-src https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com',
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join('; '),
 };
 
 const respond = (body: string, type: string, status: number, seconds: number) =>
