@@ -2,6 +2,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { config } from './config';
 import { auth } from './firebase';
 import type {
+  AccountExport,
   Link,
   LinkCreate,
   LinkUpdate,
@@ -70,6 +71,9 @@ export const api = {
   getMe: () => call<User>(http.get('/me')),
   updateMe: (body: { displayName?: string; photoURL?: string | null }) =>
     call<User>(http.patch('/me', body)),
+  // Both can take a while with many pages: allow longer than the default.
+  exportAccount: () => call<AccountExport>(http.get('/me/export', { timeout: 60_000 })),
+  deleteAccount: () => call<{ uid: string }>(http.delete('/me', { timeout: 60_000 })),
 
   listTrees: () => call<Tree[]>(http.get('/trees')),
   getTree: (id: string) => call<Tree>(http.get(`/trees/${id}`)),

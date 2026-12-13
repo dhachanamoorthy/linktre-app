@@ -63,6 +63,7 @@ export default defineConfig({
         PORT: '8100',
         CORS_ORIGINS: APP_URL,
         RATE_LIMIT_DISABLED: 'true',
+        STORAGE_BUCKET: viteEnv.VITE_FIREBASE_STORAGE_BUCKET,
       } as Record<string, string>,
     },
     {

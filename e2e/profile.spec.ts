@@ -1,5 +1,14 @@
 import { expect, test } from '@playwright/test';
-import { loginWithPhone, newPhoneUser, PNG_1PX } from './helpers';
+import { readFile } from 'node:fs/promises';
+import { loginWithPhone, newPhoneUser, PNG_1PX, seedTree, SITE_URL, STORAGE_HOST } from './helpers';
+
+/** Names of the user's files in the Storage emulator. */
+async function uploadsOf(uid: string): Promise<string[]> {
+  const url = `http://${STORAGE_HOST}/v0/b/demo-linktre.appspot.com/o?prefix=${encodeURIComponent(`profile_pic/${uid}/`)}`;
+  const res = await fetch(url, { headers: { Authorization: 'Bearer owner' } });
+  const { items = [] } = (await res.json()) as { items?: { name: string }[] };
+  return items.map((i) => i.name);
+}
 
 test.describe('profile', () => {
   test('phone user: details, display name, photo', async ({ page }) => {
@@ -61,6 +70,34 @@ test.describe('profile', () => {
     await expect(page.getByLabel('Phone')).toHaveValue('—');
     await expect(page.getByLabel('Display name')).toHaveValue('Alan Turing');
     await expect(page.getByText(/Signed in with Google/)).toBeVisible();
+  });
+
+  test('download the data, then delete the account', async ({ page, request }) => {
+    const user = await newPhoneUser();
+    const { tree } = await seedTree(user, { links: ['Blog'] });
+    await loginWithPhone(page, user.phone);
+    await page.goto('/profile');
+    await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG_1PX });
+    await expect(page.getByText('Photo updated')).toBeVisible();
+    expect(await uploadsOf(user.uid)).toHaveLength(1);
+
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download my data' }).click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toMatch(/^linkpost-data-\d{4}-\d{2}-\d{2}\.json$/);
+    const data = JSON.parse(await readFile(await download.path(), 'utf8'));
+    expect(data.pages).toMatchObject([{ name: tree.name, links: [{ title: 'Blog' }] }]);
+
+    await page.getByRole('button', { name: 'Delete account' }).click();
+    const confirm = page.getByRole('button', { name: 'Delete my account' });
+    await expect(confirm).toBeDisabled();
+    await page.getByLabel('Type DELETE to confirm').fill('DELETE');
+    await confirm.click();
+
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByText('Your account was deleted')).toBeVisible();
+    expect(await uploadsOf(user.uid)).toEqual([]);
+    expect((await request.get(`${SITE_URL}/${tree.name}`)).status()).toBe(404);
   });
 
   test('sign out from the profile page', async ({ page }) => {

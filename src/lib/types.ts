@@ -121,3 +121,10 @@ export interface TreeAnalytics {
   /** Type 'link' only. `clicks` is all-time; `periodClicks` is the range (older APIs: missing). */
   links: { id: string; title: string; enabled: boolean; clicks: number; periodClicks?: number }[];
 }
+
+/** `GET /me/export`: saved to a file as it is, so the pages are not spelled out here. */
+export interface AccountExport {
+  exportedAt: string;
+  profile: User | null;
+  pages: unknown[];
+}
