@@ -52,6 +52,33 @@ describe('public page', () => {
     expect(html).toContain('body:new URLSearchParams({referrer:document.referrer})');
   });
 
+  it('renders an embed as a sandboxed lazy iframe from the API-built URL, with a counted fallback link', async () => {
+    apiReturns({
+      tree,
+      links: [
+        {
+          id: 'e1',
+          type: 'embed',
+          title: 'My video',
+          url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+          embedUrl: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+          featured: false,
+        },
+        // An embedUrl that is not one the API builds is never rendered as a frame.
+        { id: 'e2', type: 'embed', title: 'Bad', url: 'https://evil.test', embedUrl: 'https://evil.test/x', featured: false },
+      ],
+    });
+    const html = await (await get('/ada')).text();
+    expect(html.match(/<iframe /g)).toHaveLength(1);
+    expect(html).toContain('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ"');
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain('sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"');
+    expect(html).toContain(`href="${API}/r/t1/e1"`);
+    expect(html).toContain(`href="${API}/r/t1/e2"`);
+    expect(html).not.toContain('evil.test');
+    expect(html).not.toContain('youtube.com/watch');
+  });
+
   it('renders headers and dividers without links, and marks featured links', async () => {
     apiReturns({
       tree: { ...tree, socials: { ...tree.socials, email: 'ada@test.dev', whatsapp: '+15555550100' } },

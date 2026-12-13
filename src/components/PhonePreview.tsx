@@ -30,7 +30,7 @@ export function PhonePreview({ tree, links }: { tree: PublicPageData; links: Lin
         page={tree}
         links={links
           .filter((l) => isLive(l, now))
-          .map((l) => ({ id: l.id, type: l.type, title: l.title, href: l.url, featured: l.featured }))}
+          .map((l) => ({ id: l.id, type: l.type, title: l.title, href: l.url, embedUrl: l.embedUrl, featured: l.featured }))}
       />
     </Box>
   );
