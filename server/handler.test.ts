@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { parseEmbed } from '../src/lib/embed';
 import { createPublicHandler } from './handler';
 
 const SITE = 'https://site.test';
@@ -109,6 +110,32 @@ describe('public page', () => {
     const { headers } = await get('/ada');
     expect(headers.get('cache-control')).toContain('max-age=0');
     expect(headers.get('netlify-cdn-cache-control')).toContain('s-maxage=15');
+  });
+
+  it('sends security headers and cannot be framed', async () => {
+    apiReturns({ tree, links });
+    for (const res of [await get('/ada'), await get('/')]) {
+      const { headers } = res;
+      expect(headers.get('x-content-type-options')).toBe('nosniff');
+      expect(headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+      expect(headers.get('permissions-policy')).toContain('camera=()');
+      const csp = headers.get('content-security-policy') ?? '';
+      expect(csp).toContain("object-src 'none'");
+      expect(csp).toContain("frame-ancestors 'none'");
+      expect(headers.get('x-frame-options')).toBe('DENY');
+    }
+  });
+
+  it('lets the page frame every embed player, and nothing else', async () => {
+    apiReturns({ tree, links });
+    const csp = (await get('/ada')).headers.get('content-security-policy') ?? '';
+    const allowed = /frame-src ([^;]+)/.exec(csp)?.[1].split(' ') ?? [];
+    const players = [
+      'https://youtu.be/dQw4w9WgXcQ',
+      'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC',
+      'https://soundcloud.com/artist/track',
+    ].map((url) => new URL(parseEmbed(url)!.embedUrl).origin);
+    expect([...allowed].sort()).toEqual(players.sort());
   });
 
   it('escapes user text everywhere, including the structured data', async () => {

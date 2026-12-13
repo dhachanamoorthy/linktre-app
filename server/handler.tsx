@@ -29,10 +29,29 @@ const cacheHeaders = (seconds: number): Record<string, string> =>
       }
     : { 'Cache-Control': 'no-store' };
 
+/**
+ * Headers of every response of this function (netlify.toml headers don't reach function responses).
+ * frame-src lists the embed players only (`embedUrl` origins, see src/lib/embed.ts).
+ * frame-ancestors / X-Frame-Options: no site may frame these pages (clickjacking).
+ */
+export const SECURITY_HEADERS: Record<string, string> = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Content-Security-Policy': [
+    "base-uri 'self'",
+    "object-src 'none'",
+    'frame-src https://www.youtube-nocookie.com https://open.spotify.com https://w.soundcloud.com',
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join('; '),
+};
+
 const respond = (body: string, type: string, status: number, seconds: number) =>
   new Response(body, {
     status,
-    headers: { 'Content-Type': `${type}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff', ...cacheHeaders(seconds) },
+    headers: { 'Content-Type': `${type}; charset=utf-8`, ...SECURITY_HEADERS, ...cacheHeaders(seconds) },
   });
 
 const html = (doc: ReactElement, status: number, seconds: number) =>
