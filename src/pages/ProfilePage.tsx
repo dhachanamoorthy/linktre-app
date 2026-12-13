@@ -2,6 +2,7 @@ import { Alert, Avatar, Box, Button, Card, CardContent, Divider, Skeleton, Stack
 import { useSnackbar } from 'notistack';
 import { useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
+import { AccountData } from '../components/AccountData';
 import { ImageUploadButton } from '../components/ImageUploadButton';
 import { errorMessage } from '../lib/api';
 import { useMe, useUpdateMe } from '../lib/queries';
@@ -92,6 +93,7 @@ export function ProfilePage() {
           </Stack>
         </CardContent>
       </Card>
+      <AccountData />
       <Button variant="outlined" color="error" onClick={() => void signOut()} sx={{ alignSelf: 'flex-start' }}>
         Sign out
       </Button>
